@@ -8,8 +8,9 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Konfigurasi MathJax 3 (Delimiter $...$ dan $$...$$) -->
+  <!-- Konfigurasi MathJax 3 (Delimiter $...$ dan $$...$$ + Auto-Render saat siap) -->
   <script>
+    window.__mathJaxReady = false;
     window.MathJax = {
       tex: {
         inlineMath: [['$', '$'], ['\\(', '\\)']],
@@ -20,11 +21,29 @@
         skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
       },
       startup: {
-        typeset: false
+        typeset: false,
+        ready: function () {
+          window.MathJax.startup.defaultReady();
+          window.MathJax.startup.promise.then(function () {
+            window.__mathJaxReady = true;
+            if (typeof window.__onMathJaxReady === "function") {
+              window.__onMathJaxReady();
+            }
+          });
+        }
       }
     };
+
+    function loadMathJaxFallback() {
+      if (document.getElementById("MathJax-script-fallback")) return;
+      var s = document.createElement("script");
+      s.id = "MathJax-script-fallback";
+      s.async = true;
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js";
+      document.head.appendChild(s);
+    }
   </script>
-  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" onerror="loadMathJaxFallback()"></script>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap');
@@ -693,7 +712,7 @@
               label_materi: "Pengetahuan Kuantitatif • Statistika & Optimasi Bilangan Bulat",
               answerHash: "v1:36f9:be11",
               stemHtml: `
-                <p>Diketahui tiga bilangan bulat positif <strong>berbeda</strong> $a < b < c$ memiliki median $8$ dan rata-rata $9$.</p>
+                <p>Diketahui tiga bilangan bulat positif <strong>berbeda</strong> $a &lt; b &lt; c$ memiliki median $8$ dan rata-rata $9$.</p>
                 <p>Manakah hubungan yang benar antara kuantitas $P$ dan $Q$ berikut berdasarkan informasi yang diberikan?</p>
                 <div class="my-4 max-w-md mx-auto overflow-hidden rounded-xl border border-slate-300 shadow-sm">
                   <table class="w-full text-center border-collapse">
@@ -713,8 +732,8 @@
                 </div>
               `,
               options: [
-                { id: "OPT_A", text: "$P > Q$" },
-                { id: "OPT_B", text: "$Q > P$" },
+                { id: "OPT_A", text: "$P &gt; Q$" },
+                { id: "OPT_B", text: "$Q &gt; P$" },
                 { id: "OPT_C", text: "$P = Q$" },
                 { id: "OPT_D", text: "Informasi yang diberikan tidak cukup untuk memutuskan salah satu dari tiga pilihan di atas." }
               ]
@@ -1034,6 +1053,10 @@
     let isAway = false;
     let awayStartTime = 0;
     let isSubmittingItem = false;
+    let fullscreenExitTimer = null;
+    let isIntentionalExitFullscreen = false;
+    let pendingMathElement = null;
+    let mathRetryTimer = null;
 
     function saveSessionLocal() {
       if (!session) return;
@@ -1043,780 +1066,22 @@
         console.warn("Autosave localStorage gagal:", e);
       }
     }
-
-    function loadSessionLocal() {
-      try {
-        const raw = localStorage.getItem(SIM_CONFIG.STORAGE_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function getCurrentItem() {
-      if (!session || session.state !== "EXAM") return null;
-      const subCode = session.subtestOrder[session.subtestIdx];
-      const slotId = session.slotOrders[subCode][session.slotIdx];
-      const slot = SUBTEST_BANK[subCode].slots.find(s => s.slot_id === slotId);
-      return session.currentLapis === "INTI" ? slot.inti : slot.down;
-    }
-
-    /* ========================================================================
-       6. MANAJEMEN TAMPILAN (VIEWS) & MATHJAX RENDERER
-       ======================================================================== */
-    const ALL_VIEWS = [
-      "view-entry",
-      "view-transition",
-      "view-exam",
-      "view-submitting",
-      "view-completed",
-      "view-terminated"
-    ];
-
-    function showView(viewId) {
-      ALL_VIEWS.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle("hidden", id !== viewId);
-      });
-
-      const headerExam = document.getElementById("header-exam-status");
-      if (headerExam) {
-        headerExam.classList.toggle("hidden", viewId !== "view-exam");
-      }
-    }
-
-    function typesetMath(element) {
-      if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
-        try {
-          if (typeof window.MathJax.typesetClear === "function") {
-            window.MathJax.typesetClear([element]);
-          }
-          window.MathJax.typesetPromise([element]).catch(() => {});
-        } catch (e) {
-          // Abaikan jika MathJax masih inisialisasi
-        }
-      }
-    }
-
-    function formatTimeMMSS(totalSeconds) {
-      const clamped = Math.max(0, Math.ceil(totalSeconds));
-      const m = Math.floor(clamped / 60);
-      const s = clamped % 60;
-      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
-    }
-
-    /* ========================================================================
-       7. ALUR MASUK PESERTA (ZERO-FRICTION ENTRY)
-       ======================================================================== */
-    document.getElementById("btn-start-test").addEventListener("click", startNewSession);
-
-    function startNewSession() {
-      const namaEl = document.getElementById("input-nama");
-      const nisEl = document.getElementById("input-nis");
-      const kelasEl = document.getElementById("input-kelas");
-      const errNama = document.getElementById("err-nama");
-      const errKelas = document.getElementById("err-kelas");
-
-      const nama = namaEl.value.trim();
-      const kelas = kelasEl.value.trim();
-      let valid = true;
-
-      if (nama.length < 3) {
-        errNama.textContent = "Nama lengkap wajib diisi minimal 3 karakter.";
-        errNama.classList.remove("hidden");
-        namaEl.classList.add("border-red-500");
-        valid = false;
-      } else {
-        errNama.classList.add("hidden");
-        namaEl.classList.remove("border-red-500");
-      }
-
-      if (!kelas) {
-        errKelas.textContent = "Silakan pilih asal kelas terlebih dahulu.";
-        errKelas.classList.remove("hidden");
-        kelasEl.classList.add("border-red-500");
-        valid = false;
-      } else {
-        errKelas.classList.add("hidden");
-        kelasEl.classList.remove("border-red-500");
-      }
-
-      if (!valid) return;
-
-      const studentId = nisEl.value.trim() || generateStudentId();
-      const plan = buildRandomizationPlan();
-
-      session = {
-        student_id: studentId,
-        nama_siswa: nama,
-        asal_kelas: kelas,
-        subtestOrder: plan.subtestOrder,
-        slotOrders: plan.slotOrders,
-        optionOrders: plan.optionOrders,
-        rowOrders: plan.rowOrders,
-        state: "EXAM", // ENTRY | EXAM | TRANSITION | COMPLETED | TERMINATED
-        subtestIdx: 0,
-        slotIdx: 0,
-        currentLapis: "INTI",
-        itemElapsedSec: 0,
-        itemRemainingSec: null,
-        transitionRemainingSec: SIM_CONFIG.TRANSITION_SECONDS,
-        sessionStartTs: Date.now(),
-        sessionEndTs: null,
-        tab_major_violations: 0,
-        tab_minor_count: 0,
-        tab_total_seconds: 0,
-        status_sesi_web: "IN_PROGRESS",
-        serverSynced: false,
-        logs: []
-      };
-
-      // Graceful Fullscreen API
-      try {
-        if (document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        }
-      } catch (e) {}
-
-      saveSessionLocal();
-      startAutosaveLoop();
-      enterCurrentItem(false);
-    }
-
-    /* ========================================================================
-       8. RENDER & INTERAKSI SOAL (SEMUA FORMAT + SOFT LOCK + ANTI-TEBAK)
-       ======================================================================== */
-    function enterCurrentItem(isResume) {
-      stopAllTimers();
-      isSubmittingItem = false;
-
-      const item = getCurrentItem();
-      if (!item) {
-        finalizeSession("COMPLETED");
-        return;
-      }
-
-      session.state = "EXAM";
-      if (!isResume || session.itemRemainingSec === null) {
-        session.itemElapsedSec = 0;
-        session.itemRemainingSec = item.t_hard;
-      }
-      currentInputDraft = item.format === "PGK_TABEL" ? {} : "";
-
-      const subObj = SUBTEST_BANK[item.subtes];
-      const totalSubtests = session.subtestOrder.length;
-      const totalSlotsInSubtest = session.slotOrders[item.subtes].length;
-      const tierLabel = item.lapis === "INTI" ? "Soal Inti" : "Soal Dasar (Verifikasi)";
-
-      // Update Header Kanan & Bar Info
-      document.getElementById("header-subtest-badge").textContent = subObj.name;
-      document.getElementById("header-tier-label").textContent = tierLabel;
-      document.getElementById("exam-subtest-pill").textContent = subObj.name;
-      document.getElementById("exam-tier-pill").textContent = tierLabel;
-      document.getElementById("exam-tier-pill").className =
-        item.lapis === "INTI"
-          ? "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200"
-          : "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-300";
-
-      document.getElementById("exam-progress-text").textContent =
-        `Subtes ${session.subtestIdx + 1}/${totalSubtests} • Soal ${session.slotIdx + 1}/${totalSlotsInSubtest}`;
-      document.getElementById("exam-student-tag").textContent = session.nama_siswa;
-      document.getElementById("exam-topic-label").textContent = item.label_materi;
-
-      const formatLabels = {
-        PG_5: "Pilihan Ganda",
-        PG_PQ_4: "Perbandingan Kuantitas (P vs Q)",
-        PGK_TABEL: "Pilihan Ganda Kompleks (Benar / Salah)",
-        ISIAN_ANGKA: "Isian Singkat (Angka)",
-        ISIAN_KATA: "Isian Singkat (1 Kata)"
-      };
-      document.getElementById("exam-format-badge").textContent = formatLabels[item.format] || "Soal";
-
-      // Render Naskah Soal
-      const stemEl = document.getElementById("question-stem");
-      stemEl.innerHTML = item.stemHtml;
-
-      // Render Area Input Jawaban sesuai Format
-      renderInputArea(item);
-
-      // Tampilkan / Sembunyikan Tombol "Belum Paham" (HANYA di Lapis INTI)
-      const bpWrapper = document.getElementById("belum-paham-wrapper");
-      bpWrapper.classList.toggle("hidden", item.lapis !== "INTI");
-
-      showView("view-exam");
-      typesetMath(document.getElementById("exam-question-card"));
-
-      // Mulai Timer Per Butir Soal
-      updateTimerDisplay(session.itemRemainingSec);
-      updateActionButtons();
-      saveSessionLocal();
-
-      let lastTick = Date.now();
-      itemTimerInterval = setInterval(() => {
-        if (session.state !== "EXAM" || isSubmittingItem) return;
-        const now = Date.now();
-        const dt = (now - lastTick) / 1000;
-        lastTick = now;
-
-        session.itemElapsedSec = Math.min(item.t_hard, session.itemElapsedSec + dt);
-        session.itemRemainingSec = Math.max(0, item.t_hard - session.itemElapsedSec);
-
-        updateTimerDisplay(session.itemRemainingSec);
-        updateActionButtons();
-
-        if (session.itemRemainingSec <= 0) {
-          clearInterval(itemTimerInterval);
-          itemTimerInterval = null;
-          handleItemSubmission("TIMEOUT");
-        }
-      }, 200);
-    }
-
-    function renderInputArea(item) {
-      const container = document.getElementById("question-input-area");
-      container.innerHTML = "";
-
-      if (item.format === "PG_5" || item.format === "PG_PQ_4") {
-        const order = session.optionOrders[item.item_id] || item.options.map(o => o.id);
-        const displayLetters = ["A", "B", "C", "D", "E"];
-
-        order.forEach((optId, idx) => {
-          const opt = item.options.find(o => o.id === optId);
-          if (!opt) return;
-
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.dataset.optId = opt.id;
-          btn.className =
-            "opt-card w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/40 transition flex items-start gap-3.5 group";
-          btn.innerHTML = `
-            <span class="opt-letter flex-shrink-0 w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center border border-slate-200 group-hover:border-blue-300 transition">
-              ${displayLetters[idx]}
-            </span>
-            <span class="text-slate-800 text-sm sm:text-base leading-relaxed pt-0.5">${opt.text}</span>
-          `;
-
-          btn.addEventListener("click", () => {
-            currentInputDraft = opt.id;
-            container.querySelectorAll(".opt-card").forEach(el => {
-              const selected = el.dataset.optId === opt.id;
-              el.className = selected
-                ? "opt-card w-full text-left p-4 rounded-xl border-2 border-blue-600 bg-blue-50 ring-2 ring-blue-100 transition flex items-start gap-3.5"
-                : "opt-card w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/40 transition flex items-start gap-3.5 group";
-              const badge = el.querySelector(".opt-letter");
-              badge.className = selected
-                ? "opt-letter flex-shrink-0 w-7 h-7 rounded-lg bg-blue-700 text-white font-bold text-sm flex items-center justify-center border border-blue-700 transition"
-                : "opt-letter flex-shrink-0 w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center border border-slate-200 group-hover:border-blue-300 transition";
-            });
-            updateActionButtons();
-          });
-
-          container.appendChild(btn);
-        });
-      } else if (item.format === "PGK_TABEL") {
-        const order = session.rowOrders[item.item_id] || item.rows.map(r => r.id);
-        const tableWrap = document.createElement("div");
-        tableWrap.className = "overflow-x-auto rounded-xl border border-slate-300 shadow-sm";
-
-        let rowsHtml = "";
-        order.forEach((rowId, idx) => {
-          const row = item.rows.find(r => r.id === rowId);
-          if (!row) return;
-          rowsHtml += `
-            <tr class="border-t border-slate-200 ${idx % 2 === 0 ? "bg-white" : "bg-slate-50/50"}">
-              <td class="py-3.5 px-4 text-sm sm:text-[0.95rem] text-slate-800 leading-relaxed">
-                <span class="font-bold text-slate-400 mr-1.5">${idx + 1}.</span>${row.text}
-              </td>
-              <td class="py-3.5 px-3 text-center align-middle w-24 border-l border-slate-200">
-                <label class="inline-flex items-center justify-center w-full py-2 px-2 rounded-lg cursor-pointer border border-transparent hover:bg-blue-50 transition pgk-cell" data-row="${row.id}" data-val="B">
-                  <input type="radio" name="pgk_${row.id}" value="B" class="w-4 h-4 text-blue-700 accent-blue-700 cursor-pointer" />
-                  <span class="ml-1.5 text-xs sm:text-sm font-semibold text-slate-700">Benar</span>
-                </label>
-              </td>
-              <td class="py-3.5 px-3 text-center align-middle w-24 border-l border-slate-200">
-                <label class="inline-flex items-center justify-center w-full py-2 px-2 rounded-lg cursor-pointer border border-transparent hover:bg-blue-50 transition pgk-cell" data-row="${row.id}" data-val="S">
-                  <input type="radio" name="pgk_${row.id}" value="S" class="w-4 h-4 text-blue-700 accent-blue-700 cursor-pointer" />
-                  <span class="ml-1.5 text-xs sm:text-sm font-semibold text-slate-700">Salah</span>
-                </label>
-              </td>
-            </tr>
-          `;
-        });
-
-        tableWrap.innerHTML = `
-          <table class="w-full border-collapse">
-            <thead>
-              <tr class="bg-blue-50 text-blue-900 text-xs sm:text-sm font-bold uppercase tracking-wide">
-                <th class="py-3 px-4 text-left">Pernyataan Evaluasi</th>
-                <th class="py-3 px-3 text-center border-l border-slate-200 w-24">Benar</th>
-                <th class="py-3 px-3 text-center border-l border-slate-200 w-24">Salah</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        `;
-
-        tableWrap.querySelectorAll('input[type="radio"]').forEach(radio => {
-          radio.addEventListener("change", e => {
-            const rowId = e.target.name.replace("pgk_", "");
-            currentInputDraft[rowId] = e.target.value;
-
-            tableWrap.querySelectorAll(`.pgk-cell[data-row="${rowId}"]`).forEach(lbl => {
-              const isChosen = lbl.dataset.val === e.target.value;
-              lbl.classList.toggle("bg-blue-100", isChosen);
-              lbl.classList.toggle("border-blue-400", isChosen);
-            });
-            updateActionButtons();
-          });
-        });
-
-        container.appendChild(tableWrap);
-      } else if (item.format === "ISIAN_ANGKA" || item.format === "ISIAN_KATA") {
-        const isNumber = item.format === "ISIAN_ANGKA";
-        const wrap = document.createElement("div");
-        wrap.className = "max-w-md pt-1";
-        wrap.innerHTML = `
-          <label for="short-answer-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-            ${isNumber ? "Jawaban Angka" : "Jawaban 1 Kata Baku"}
-          </label>
-          <input
-            id="short-answer-input"
-            type="text"
-            inputmode="${isNumber ? "numeric" : "text"}"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="${item.placeholder || "Ketik jawabanmu di sini..."}"
-            class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-300 bg-white text-lg font-bold text-slate-900 placeholder-slate-400 placeholder:font-normal placeholder:text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition"
-          />
-        `;
-
-        const inputEl = wrap.querySelector("#short-answer-input");
-        inputEl.addEventListener("input", e => {
-          if (isNumber) {
-            // Izinkan hanya digit dan tanda minus opsional
-            e.target.value = e.target.value.replace(/[^0-9-]/g, "");
-          }
-          currentInputDraft = e.target.value;
-          updateActionButtons();
-        });
-
-        // Cegah Enter mengirim sebelum Soft Lock selesai
-        inputEl.addEventListener("keydown", e => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            const submitBtn = document.getElementById("btn-submit-item");
-            if (!submitBtn.disabled) submitBtn.click();
-          }
-        });
-
-        container.appendChild(wrap);
-      }
-    }
-
-    function isInputComplete(item) {
-      if (!item) return false;
-      if (item.format === "PG_5" || item.format === "PG_PQ_4") {
-        return Boolean(currentInputDraft);
-      }
-      if (item.format === "PGK_TABEL") {
-        const map = currentInputDraft || {};
-        return item.rows.every(r => map[r.id] === "B" || map[r.id] === "S");
-      }
-      if (item.format === "ISIAN_ANGKA" || item.format === "ISIAN_KATA") {
-        return canonicalizeAnswer(item, currentInputDraft).length > 0;
-      }
-      return false;
-    }
-
-    function updateTimerDisplay(remSec) {
-      const display = document.getElementById("timer-display");
-      const pill = document.getElementById("timer-pill");
-      display.textContent = formatTimeMMSS(remSec);
-
-      pill.classList.remove(
-        "bg-blue-50", "border-blue-200", "text-blue-700",
-        "bg-amber-50", "border-amber-400", "text-amber-800",
-        "timer-critical"
-      );
-
-      if (remSec <= 10) {
-        pill.classList.add("timer-critical");
-      } else if (remSec <= 25) {
-        pill.classList.add("bg-amber-50", "border-amber-400", "text-amber-800");
-      } else {
-        pill.classList.add("bg-blue-50", "border-blue-200", "text-blue-700");
-      }
-    }
-
-    function updateActionButtons() {
-      const item = getCurrentItem();
-      if (!item) return;
-
-      const elapsed = session.itemElapsedSec;
-      const softLeft = Math.ceil(SIM_CONFIG.SOFT_LOCK_SECONDS - elapsed);
-      const softBadge = document.getElementById("soft-lock-badge");
-      const submitBtn = document.getElementById("btn-submit-item");
-
-      if (softLeft > 0) {
-        softBadge.textContent = `Cermati soal (${softLeft} dtk)`;
-        softBadge.classList.remove("hidden");
-        submitBtn.disabled = true;
-      } else {
-        softBadge.classList.add("hidden");
-        submitBtn.disabled = !isInputComplete(item);
-      }
-
-      // Tombol "Belum Paham — Coba Soal Dasar" (Hanya di INTI, aktif setelah 3 detik)
-      if (item.lapis === "INTI") {
-        const bpBtn = document.getElementById("btn-belum-paham");
-        const bpText = document.getElementById("btn-belum-paham-text");
-        const bpLeft = Math.ceil(SIM_CONFIG.BELUM_PAHAM_UNLOCK_SEC - elapsed);
-        if (bpLeft > 0) {
-          bpBtn.disabled = true;
-          bpText.textContent = `Belum Paham — Coba Soal Dasar (${bpLeft} dtk)`;
-        } else {
-          bpBtn.disabled = false;
-          bpText.textContent = "Belum Paham — Coba Soal Dasar";
-        }
-      }
-    }
-
-    document.getElementById("btn-submit-item").addEventListener("click", () => {
-      handleItemSubmission("ANSWERED");
-    });
-
-    document.getElementById("btn-belum-paham").addEventListener("click", () => {
-      handleItemSubmission("BELUM_PAHAM");
-    });
-
-    /* ========================================================================
-       9. MESIN PERCABANGAN ADAPTIF 2 LAPIS
-       ======================================================================== */
-    async function handleItemSubmission(statusRespon) {
-      if (isSubmittingItem || !session || session.state !== "EXAM") return;
-      isSubmittingItem = true;
-      stopItemTimer();
-
-      const item = getCurrentItem();
-      if (!item) return;
-
-      let waktuAktual = Math.round(session.itemElapsedSec * 10) / 10;
-      if (statusRespon === "TIMEOUT") {
-        waktuAktual = item.t_hard;
-      } else {
-        waktuAktual = Math.min(item.t_hard, Math.max(0.1, waktuAktual));
-      }
-
-      const jawabanKanonik =
-        statusRespon === "ANSWERED" ? canonicalizeAnswer(item, currentInputDraft) : "";
-
-      const flagRapidGuess =
-        statusRespon === "ANSWERED" && waktuAktual < item.t_min ? 1 : 0;
-
-      // Simpan log respons butir
-      session.logs.push({
-        subtes: item.subtes,
-        slot_id: item.slot_id,
-        lapis: item.lapis,
-        status_respon: statusRespon,
-        jawaban_siswa: jawabanKanonik,
-        waktu_aktual_sec: waktuAktual,
-        flag_rapid_guess: flagRapidGuess
-      });
-
-      // Reset counter timer untuk soal berikutnya
-      session.itemElapsedSec = 0;
-      session.itemRemainingSec = null;
-
-      // Tentukan percabangan adaptif
-      if (item.lapis === "INTI") {
-        let isMatch = false;
-        if (statusRespon === "ANSWERED") {
-          isMatch = await verifyAnswerHash(item, jawabanKanonik);
-        }
-
-        // TUNTAS hanya jika ANSWERED + hash cocok + tidak Rapid Guess
-        const isTuntas = statusRespon === "ANSWERED" && isMatch && flagRapidGuess === 0;
-
-        if (!isTuntas) {
-          // TURUN KE LAPIS 2 (DOWN) pada slot yang sama
-          session.currentLapis = "DOWN";
-          saveSessionLocal();
-          enterCurrentItem(false);
-          return;
-        }
-      }
-
-      // Lanjut ke slot berikutnya atau subtes berikutnya
-      advanceToNextSlotOrSubtest();
-    }
-
-    function advanceToNextSlotOrSubtest() {
-      const currentSubCode = session.subtestOrder[session.subtestIdx];
-      const slotsInSubtest = session.slotOrders[currentSubCode];
-
-      // Cek masih ada slot lain dalam subtes yang sama (mendukung ekspansi 35 slot)
-      if (session.slotIdx + 1 < slotsInSubtest.length) {
-        session.slotIdx += 1;
-        session.currentLapis = "INTI";
-        saveSessionLocal();
-        enterCurrentItem(false);
-        return;
-      }
-
-      // Cek masih ada subtes berikutnya -> Layar Jeda Transisi 15 Detik
-      if (session.subtestIdx + 1 < session.subtestOrder.length) {
-        const completedSubName = SUBTEST_BANK[currentSubCode].name;
-        session.subtestIdx += 1;
-        session.slotIdx = 0;
-        session.currentLapis = "INTI";
-        session.state = "TRANSITION";
-        session.transitionRemainingSec = SIM_CONFIG.TRANSITION_SECONDS;
-        saveSessionLocal();
-        enterTransitionView(completedSubName);
-        return;
-      }
-
-      // Seluruh 3 subtes selesai -> Finalisasi & Embargo
-      finalizeSession("COMPLETED");
-    }
-
-    /* ========================================================================
-       10. LAYAR JEDA TRANSISI ANTAR-SUBTES (SENSOR TAB NONAKTIF)
-       ======================================================================== */
-    function enterTransitionView(completedSubName) {
-      stopAllTimers();
-      clearAwayState(); // Pastikan sensor tab dijeda bersih selama transisi
-
-      const nextSubCode = session.subtestOrder[session.subtestIdx];
-      const nextSubObj = SUBTEST_BANK[nextSubCode];
-
-      document.getElementById("transition-completed-label").textContent =
-        completedSubName ? `${completedSubName} Selesai` : "Subtes Sebelumnya Selesai";
-      document.getElementById("transition-next-subtest").textContent = nextSubObj.name;
-      document.getElementById("transition-subtest-progress").textContent =
-        `Subtes ${session.subtestIdx + 1} dari ${session.subtestOrder.length}`;
-      document.getElementById("transition-countdown").textContent =
-        Math.ceil(session.transitionRemainingSec);
-
-      showView("view-transition");
-
-      transitionInterval = setInterval(() => {
-        if (!session || session.state !== "TRANSITION") {
-          clearInterval(transitionInterval);
-          return;
-        }
-        session.transitionRemainingSec -= 1;
-        document.getElementById("transition-countdown").textContent =
-          Math.max(0, Math.ceil(session.transitionRemainingSec));
-        saveSessionLocal();
-
-        if (session.transitionRemainingSec <= 0) {
-          clearInterval(transitionInterval);
-          transitionInterval = null;
-          enterCurrentItem(false);
-        }
-      }, 1000);
-    }
-
-    document.getElementById("btn-skip-transition").addEventListener("click", () => {
-      if (session && session.state === "TRANSITION") {
-        clearInterval(transitionInterval);
-        transitionInterval = null;
-        enterCurrentItem(false);
-      }
-    });
-
-    /* ========================================================================
-       11. PENGAWASAN FOKUS LAYAR PROGRESIF + FILTER DURASI (AUTO-TERMINATE)
-       ======================================================================== */
-    function startAwayTracking() {
-      if (!session || session.state !== "EXAM") return;
-      if (isAway) return; // Cegah hitungan ganda saat blur & visibilitychange bersamaan
-
-      isAway = true;
-      awayStartTime = Date.now();
-
-      const card = document.getElementById("exam-question-card");
-      if (card) card.classList.add("exam-privacy-blur");
-
-      // Cek tiap 1 detik saat pengguna sedang di luar layar -> Auto-Terminate jika >= 30 dtk
-      awayWatchInterval = setInterval(() => {
-        if (!isAway || !session || session.state !== "EXAM") {
-          clearInterval(awayWatchInterval);
-          awayWatchInterval = null;
-          return;
-        }
-        const liveAwaySec = (Date.now() - awayStartTime) / 1000;
-        if (session.tab_total_seconds + liveAwaySec >= 30.0) {
-          session.tab_total_seconds =
-            Math.round((session.tab_total_seconds + liveAwaySec) * 10) / 10;
-          clearAwayState();
-          triggerAutoTerminate();
-        }
-      }, 1000);
-    }
-
-    function handleReturnToExam() {
-      if (!isAway) return;
-      if (!session || session.state !== "EXAM") {
-        clearAwayState();
-        return;
-      }
-
-      const deltaSec = (Date.now() - awayStartTime) / 1000;
-      clearAwayState();
-
-      let triggeredMajor = false;
-
-      if (deltaSec < 2.0) {
-        // Grace period: gangguan ringan < 2 detik -> 3x konversi jadi +1 pelanggaran berarti
-        session.tab_minor_count = (session.tab_minor_count || 0) + 1;
-        if (session.tab_minor_count % 3 === 0) {
-          session.tab_major_violations += 1;
-          triggeredMajor = true;
-        }
-      } else if (deltaSec < 3.0) {
-        // 2.0 <= delta < 3.0: tetap akumulasi durasi ke tab_total_seconds
-        session.tab_total_seconds =
-          Math.round((session.tab_total_seconds + deltaSec) * 10) / 10;
-      } else {
-        // >= 3.0 detik: langsung +1 pelanggaran berarti + akumulasi durasi
-        session.tab_total_seconds =
-          Math.round((session.tab_total_seconds + deltaSec) * 10) / 10;
-        session.tab_major_violations += 1;
-        triggeredMajor = true;
-      }
-
-      saveSessionLocal();
-
-      // Cek batas Auto-Terminate: pelanggaran berarti ke-3 ATAU akumulasi >= 30 detik
-      if (session.tab_major_violations >= 3 || session.tab_total_seconds >= 30.0) {
-        triggerAutoTerminate();
-        return;
-      }
-
-      // Tampilkan modal peringatan progresif untuk Pelanggaran Berarti ke-1 dan ke-2
-      if (triggeredMajor) {
-        showViolationModal(session.tab_major_violations, deltaSec);
-      }
-    }
-
-    function clearAwayState() {
-      isAway = false;
-      awayStartTime = 0;
-      if (awayWatchInterval) {
-        clearInterval(awayWatchInterval);
-        awayWatchInterval = null;
-      }
-      const card = document.getElementById("exam-question-card");
-      if (card) card.classList.remove("exam-privacy-blur");
-    }
-
-    function showViolationModal(majorCount, deltaSec) {
-      const modal = document.getElementById("modal-violation");
-      const card = document.getElementById("modal-violation-card");
-      const icon = document.getElementById("modal-violation-icon");
-      const title = document.getElementById("modal-violation-title");
-      const body = document.getElementById("modal-violation-body");
-      const meta = document.getElementById("modal-violation-meta");
-      const btn = document.getElementById("btn-close-violation");
-
-      const durText = deltaSec < 2.0
-        ? "berulang (3 kali gangguan fokus ringan)"
-        : `selama ${deltaSec.toFixed(1)} detik`;
-
-      if (majorCount === 1) {
-        card.className = "bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border-t-8 border-amber-400";
-        icon.className = "w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0";
-        title.textContent = "Peringatan 1/3";
-        body.textContent = `Peringatan 1/3: Kamu terdeteksi meninggalkan halaman tes ${durText}. Tetaplah fokus di halaman tes agar hasil pemetaanmu valid.`;
-        btn.className = "mt-6 w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow transition";
-      } else {
-        card.className = "bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border-t-8 border-orange-600";
-        icon.className = "w-11 h-11 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center flex-shrink-0";
-        title.textContent = "Peringatan Terakhir (2/3)";
-        body.textContent = "Peringatan Terakhir (2/3): Pelanggaran berikutnya atau akumulasi keluar layar >= 30 detik akan menghentikan sesimu secara otomatis!";
-        btn.className = "mt-6 w-full py-3 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow transition";
-      }
-
-      meta.textContent = `Pelanggaran berarti: ${majorCount}/3 • Akumulasi keluar layar: ${session.tab_total_seconds.toFixed(1)} / 30.0 detik`;
-      modal.classList.remove("hidden");
-    }
-
-    document.getElementById("btn-close-violation").addEventListener("click", () => {
-      document.getElementById("modal-violation").classList.add("hidden");
-    });
-
-    function triggerAutoTerminate() {
-      document.getElementById("modal-violation").classList.add("hidden");
-      finalizeSession("TERMINATED_VIOLATION");
-    }
-
-    // Pasang Event Listener Fokus Layar Terpadu
-    document.addEventListener("visibilitychange", () => {
-      if (!session || session.state !== "EXAM") return;
-      if (document.hidden) {
-        startAwayTracking();
-      } else {
-        handleReturnToExam();
-      }
-    });
-
-    window.addEventListener("blur", () => {
-      if (!session || session.state !== "EXAM") return;
-      startAwayTracking();
-    });
-
-    window.addEventListener("focus", () => {
-      if (!session || session.state !== "EXAM") return;
-      if (!document.hidden) {
-        handleReturnToExam();
-      }
-    });
-
-    // Pencegahan klik kanan saat mode EXAM
-    document.addEventListener("contextmenu", e => {
-      if (session && session.state === "EXAM") e.preventDefault();
-    });
-
-    /* ========================================================================
-       12. FINALISASI SESI & PENGIRIMAN BATCH JSON KE GOOGLE APPS SCRIPT
-       ======================================================================== */
-    function buildBatchPayload() {
-      const endTs = session.sessionEndTs || Date.now();
-      const totalDurationSec = Math.max(1, Math.round((endTs - session.sessionStartTs) / 1000));
-      return {
-        student_id: session.student_id,
-        nama_siswa: session.nama_siswa,
-        asal_kelas: session.asal_kelas,
-        urutan_subtes: session.subtestOrder.join(" -> "),
-        tab_major_violations: session.tab_major_violations,
-        tab_total_seconds: Math.round(session.tab_total_seconds * 10) / 10,
-        status_sesi_web: session.status_sesi_web,
-        total_duration_sec: totalDurationSec,
-        logs: session.logs
-      };
-    }
-
-    async function finalizeSession(finalStatus) {
-      stopAllTimers();
-      clearAwayState();
-
-      session.status_sesi_web = finalStatus;
-      session.state = finalStatus === "COMPLETED" ? "COMPLETED" : "TERMINATED";
-      session.sessionEndTs = session.sessionEndTs || Date.now();
-      saveSessionLocal();
-
+// ... existing code ... -->
       // Keluar dari fullscreen secara halus
+      isIntentionalExitFullscreen = true;
       try {
         if (document.fullscreenElement && document.exitFullscreen) {
           document.exitFullscreen().catch(() => {});
+        } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
         }
       } catch (e) {}
+      setTimeout(() => { isIntentionalExitFullscreen = false; }, 1000);
 
       showView("view-submitting");
-      const syncResult = await sendBatchToGAS(buildBatchPayload());
+
+      const payload = buildBatchPayload();
+      const syncResult = await sendBatchToGAS(payload);
       session.serverSynced = syncResult.ok;
       saveSessionLocal();
 
