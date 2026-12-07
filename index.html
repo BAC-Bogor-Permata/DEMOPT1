@@ -94,7 +94,7 @@
       font-size: 1.03em !important;
     }
 
-    /* Blur privasi saat jendela kehilangan fokus pada mode EXAM */
+    /* Blur privasi saat jendela kehilangan fokus / keluar fullscreen pada mode EXAM */
     .exam-privacy-blur {
       filter: blur(10px);
       pointer-events: none;
@@ -129,10 +129,10 @@
       <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <div class="flex items-center gap-2 flex-shrink-0">
           <a href="https://ibb.co.com/FqHthPMJ" target="_blank" rel="noopener noreferrer" title="Ruangguru">
-            <img src="https://i.ibb.co.com/YT0GNrM8/15deeda1acc777b4a36da6456.jpg" alt="Ruangguru" class="h-8 w-8 sm:h-9 sm:w-9 rounded-lg object-cover shadow-sm">
+            <img src="https://i.ibb.co.com/YT0GNrM8/15deeda1acc777b4a36da6456.jpg" alt="Ruangguru" class="h-8 w-8 sm:h-9 sm:w-9 rounded-lg object-cover shadow-sm" onerror="this.src='https://placehold.co/36x36/1d4ed8/ffffff?text=RG'">
           </a>
           <a href="https://ibb.co.com/6cdwc3RP" target="_blank" rel="noopener noreferrer" title="Brain Academy">
-            <img src="https://i.ibb.co.com/fVcFVhYp/logo-header-ba-2.png" alt="Brain Academy" class="h-8 sm:h-9 w-auto object-contain">
+            <img src="https://i.ibb.co.com/fVcFVhYp/logo-header-ba-2.png" alt="Brain Academy" class="h-8 sm:h-9 w-auto object-contain" onerror="this.src='https://placehold.co/96x36/f59e0b/ffffff?text=BA'">
           </a>
         </div>
         <div class="h-7 w-px bg-slate-200 hidden sm:block"></div>
@@ -255,7 +255,7 @@
               </li>
               <li class="flex items-start gap-2.5">
                 <span class="font-bold text-red-600 mt-0.5">4.</span>
-                <span>Dilarang berpindah tab/aplikasi atau keluar layar ujian: pelanggaran <strong>&ge; 3 detik</strong> memicu Peringatan 1/3 dan 2/3; pelanggaran ke-3 atau akumulasi <strong>&ge; 30 detik</strong> akan menghentikan tes secara otomatis (<strong>AUTO-TERMINATE / TIDAK VALID</strong>).</span>
+                <span>Dilarang berpindah tab/aplikasi atau keluar layar ujian (termasuk menekan <strong>Esc</strong> dari layar penuh): pelanggaran memicu Peringatan 1/3 dan 2/3; pelanggaran ke-3 atau akumulasi <strong>&ge; 30 detik</strong> akan menghentikan tes secara otomatis (<strong>AUTO-TERMINATE / TIDAK VALID</strong>).</span>
               </li>
             </ul>
           </div>
@@ -264,7 +264,7 @@
           <button
             id="btn-start-test"
             type="button"
-            class="w-full py-3.5 px-6 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-blue-700/20 transition flex items-center justify-center gap-2"
+            class="w-full py-3.5 px-6 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-blue-700/20 transition flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>Mulai Placement Test</span>
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -309,7 +309,7 @@
         <button
           id="btn-skip-transition"
           type="button"
-          class="w-full py-3.5 px-6 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm sm:text-base shadow-md transition"
+          class="w-full py-3.5 px-6 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm sm:text-base shadow-md transition cursor-pointer"
         >
           Mulai Subtes Berikutnya Sekarang
         </button>
@@ -329,7 +329,7 @@
           </span>
         </div>
         <div class="flex items-center gap-3 text-xs font-semibold text-slate-500">
-          <span id="exam-progress-text">Subtes 1/3 • Bagian 1/1</span>
+          <span id="exam-progress-text">Subtes 1/3 • Soal 1/1</span>
           <span class="hidden sm:inline text-slate-300">|</span>
           <span id="exam-student-tag" class="hidden sm:inline text-slate-600 truncate max-w-[180px]"></span>
         </div>
@@ -366,7 +366,7 @@
               id="btn-belum-paham"
               type="button"
               disabled
-              class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2"
+              class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer"
             >
               <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -384,7 +384,7 @@
               id="btn-submit-item"
               type="button"
               disabled
-              class="px-6 py-3 rounded-xl bg-blue-700 hover:bg-blue-800 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2"
+              class="px-6 py-3 rounded-xl bg-blue-700 hover:bg-blue-800 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Kunci &amp; Lanjut</span>
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -448,7 +448,7 @@
             <button
               id="btn-retry-sync"
               type="button"
-              class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow transition"
+              class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow transition cursor-pointer"
             >
               Coba Kirim Ulang ke Server
             </button>
@@ -459,7 +459,7 @@
             <button
               type="button"
               onclick="openResetConfirmModal()"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-slate-200 transition"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-slate-200 transition cursor-pointer"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
@@ -511,7 +511,7 @@
             <button
               id="btn-term-retry"
               type="button"
-              class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow transition"
+              class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow transition cursor-pointer"
             >
               Kirim Ulang Laporan ke Server
             </button>
@@ -522,7 +522,7 @@
             <button
               type="button"
               onclick="openResetConfirmModal()"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-slate-200 transition"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-slate-200 transition cursor-pointer"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
@@ -575,7 +575,7 @@
         <button
           id="btn-close-violation"
           type="button"
-          class="mt-6 w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow transition"
+          class="mt-6 w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow transition cursor-pointer"
         >
           Saya Mengerti, Lanjutkan
         </button>
@@ -596,14 +596,14 @@
         <button
           type="button"
           onclick="closeResetConfirmModal()"
-          class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 transition"
+          class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 transition cursor-pointer"
         >
           Batal
         </button>
         <button
           type="button"
           onclick="executeDemoReset()"
-          class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow transition"
+          class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow transition cursor-pointer"
         >
           Ya, Reset Sesi
         </button>
@@ -622,10 +622,10 @@
        ======================================================================== */
     const SIM_CONFIG = {
       GOOGLE_SCRIPT_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbzBRV7l6x2aUlkU1f3hBWXc8sBD_wlY2neL5BXfHwjLdBmKTnMB-92Q5KNHjxYF8SYMtg/exec",
-      TRANSITION_SECONDS: 15,   // Jeda transisi antar-subtes (detik)
-      SOFT_LOCK_SECONDS: 5,     // Kunci tombol "Kunci & Lanjut" di awal soal (detik)
-      BELUM_PAHAM_UNLOCK_SEC: 3,// Jeda singkat aktifnya tombol "Belum Paham" (detik)
-      ENABLE_DEMO_RESET: true,  // Ubah ke false saat produksi asli
+      TRANSITION_SECONDS: 15,    // Jeda transisi antar-subtes (detik)
+      SOFT_LOCK_SECONDS: 5,      // Kunci tombol "Kunci & Lanjut" di awal soal (detik)
+      BELUM_PAHAM_UNLOCK_SEC: 3, // Jeda singkat aktifnya tombol "Belum Paham" (detik)
+      ENABLE_DEMO_RESET: true,   // Ubah ke false saat produksi asli
       STORAGE_KEY: "ba_snbt2027_adaptive_sim_v1"
     };
 
@@ -651,7 +651,6 @@
               t_hard: 80,
               shuffleOptions: true,
               label_materi: "Penalaran Umum • Penalaran Deduktif & Ekuivalensi Logika",
-              // Hash one-way dari (item_id + "::" + canonical_answer); mendukung pula 64-hex SHA-256 dari Code.gs
               answerHash: "v1:36f6:c438",
               stemHtml: `
                 <p>Jika kapasitas server cloud ditambah, maka waktu muat aplikasi menjadi lebih cepat atau kapasitas pengguna aktif meningkat dua kali lipat. Jika waktu muat aplikasi menjadi lebih cepat, maka tingkat keluhan pelanggan turun di bawah $5\\%$. Pada evaluasi triwulan ini, tingkat keluhan pelanggan tidak turun di bawah $5\\%$ dan kapasitas pengguna aktif tidak meningkat dua kali lipat.</p>
@@ -676,7 +675,7 @@
               t_hard: 45,
               shuffleOptions: true,
               label_materi: "Penalaran Umum • Soal Dasar: Kontraposisi & Modus Tollens",
-              answerHash: null, // Lapis 2 dinilai penuh di server (Code.gs)
+              answerHash: null,
               stemHtml: `
                 <p>Jika daya baterai ponsel turun di bawah $15\\%$, maka mode hemat daya aktif secara otomatis. Saat ini, mode hemat daya pada ponsel Dini tidak aktif.</p>
                 <p class="font-semibold text-slate-900">Simpulan yang <strong>PASTI BENAR</strong> berdasarkan informasi di atas adalah ...</p>
@@ -708,7 +707,7 @@
               t_min: 12,
               t_soft: 65,
               t_hard: 90,
-              shuffleOptions: false, // WAJIB LOCKED untuk format P vs Q
+              shuffleOptions: false,
               label_materi: "Pengetahuan Kuantitatif • Statistika & Optimasi Bilangan Bulat",
               answerHash: "v1:36f9:be11",
               stemHtml: `
@@ -775,7 +774,7 @@
               t_min: 15,
               t_soft: 85,
               t_hard: 115,
-              shuffleRows: true, // ACAK BARIS R1..R4 per perangkat
+              shuffleRows: true,
               label_materi: "Pemahaman Bacaan & Menulis • Audit Kaidah EYD V",
               answerHash: "v1:b37a:7193",
               stemHtml: `
@@ -825,7 +824,6 @@
 
     /* ========================================================================
        3. UTILITAS KRIPTOGRAFI (SHA-256 WEB CRYPTO + FALLBACK PURE-JS FIPS 180-4)
-          Berjalan 100% di HTTPS (GitHub Pages) maupun lokal file://
        ======================================================================== */
     function sha256PureJS(ascii) {
       function rightRotate(value, amount) {
@@ -920,12 +918,11 @@
             .join("");
         }
       } catch (err) {
-        // Fallback otomatis ke pure-JS saat dibuka lewat file:// atau non-secure context
+        // Fallback otomatis ke pure-JS saat dibuka lewat file://
       }
       return sha256PureJS(str);
     }
 
-    // One-way digest ringan (v1) untuk prototipe tanpa kunci polos; mendukung pula 64-hex SHA-256 dari Code.gs
     function computeCompactDigestV1(str) {
       let h1 = 0;
       let h2 = 0;
@@ -975,11 +972,9 @@
     }
 
     function buildRandomizationPlan() {
-      // Tingkat 1: Acak urutan subtes
       const subtestKeys = Object.keys(SUBTEST_BANK);
       const subtestOrder = fisherYatesShuffle(subtestKeys);
 
-      // Tingkat 2, 3, 4: Acak slot, opsi (kecuali locked), dan baris tabel
       const slotOrders = {};
       const optionOrders = {};
       const rowOrders = {};
@@ -1014,7 +1009,6 @@
         case "PG_PQ_4":
           return String(rawInput).trim();
         case "PGK_TABEL": {
-          // Urutkan berdasarkan ID baris asli R1..R4 -> format "1S-2S-3B-4B"
           const map = rawInput || {};
           const orderedIds = item.rows
             .map(r => r.id)
@@ -1038,25 +1032,41 @@
     }
 
     /* ========================================================================
-       5. STATE SESI & AUTOSAVE LOCALSTORAGE
+       5. STATE SESI, HELPER FULLSCREEN, & AUTOSAVE LOCALSTORAGE
        ======================================================================== */
     let session = null;
     let currentInputDraft = null;
 
-    // Timer & Interval handles
     let itemTimerInterval = null;
     let autosaveInterval = null;
     let transitionInterval = null;
     let awayWatchInterval = null;
 
-    // Proctoring state
     let isAway = false;
     let awayStartTime = 0;
     let isSubmittingItem = false;
     let fullscreenExitTimer = null;
     let isIntentionalExitFullscreen = false;
+    let needReenterFullscreenOnClose = false;
     let pendingMathElement = null;
     let mathRetryTimer = null;
+
+    function isInFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+    }
+
+    function requestFullscreenGraceful() {
+      try {
+        const el = document.documentElement;
+        if (el.requestFullscreen) {
+          el.requestFullscreen().catch(() => {});
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        } else if (el.msRequestFullscreen) {
+          el.msRequestFullscreen();
+        }
+      } catch (e) {}
+    }
 
     function saveSessionLocal() {
       if (!session) return;
@@ -1066,7 +1076,840 @@
         console.warn("Autosave localStorage gagal:", e);
       }
     }
-// ... existing code ... -->
+
+    function loadSessionLocal() {
+      try {
+        const raw = localStorage.getItem(SIM_CONFIG.STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function showView(viewId) {
+      const views = [
+        "view-entry",
+        "view-transition",
+        "view-exam",
+        "view-submitting",
+        "view-completed",
+        "view-terminated"
+      ];
+      views.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+
+      const target = document.getElementById(viewId);
+      if (target) target.classList.remove("hidden");
+
+      const headerExam = document.getElementById("header-exam-status");
+      if (headerExam) {
+        headerExam.classList.toggle("hidden", viewId !== "view-exam");
+      }
+    }
+
+    /* ========================================================================
+       6. MATHJAX AUTO-RENDER & RETRY QUEUE
+       ======================================================================== */
+    function typesetMath(element, attempt) {
+      const target = element || document.getElementById("exam-question-card");
+      if (!target) return;
+      pendingMathElement = target;
+
+      if (mathRetryTimer) {
+        clearTimeout(mathRetryTimer);
+        mathRetryTimer = null;
+      }
+
+      const tries = attempt || 0;
+      if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+        try {
+          if (typeof window.MathJax.typesetClear === "function") {
+            window.MathJax.typesetClear([target]);
+          }
+          window.MathJax.typesetPromise([target]).catch(err => {
+            console.warn("MathJax typesetPromise warning:", err);
+          });
+          return;
+        } catch (e) {
+          console.warn("MathJax error:", e);
+        }
+      }
+
+      if (tries < 25) {
+        mathRetryTimer = setTimeout(() => {
+          typesetMath(target, tries + 1);
+        }, 250);
+      }
+    }
+
+    window.__onMathJaxReady = function () {
+      if (pendingMathElement) {
+        typesetMath(pendingMathElement, 0);
+      }
+    };
+
+    /* ========================================================================
+       7. ALUR ENTRY (ZERO-FRICTION) & MULAI TES
+       ======================================================================== */
+    function handleStartTest() {
+      const namaEl = document.getElementById("input-nama");
+      const nisEl = document.getElementById("input-nis");
+      const kelasEl = document.getElementById("input-kelas");
+      const errNama = document.getElementById("err-nama");
+      const errKelas = document.getElementById("err-kelas");
+
+      const nama = namaEl.value.trim();
+      const nis = nisEl.value.trim() || generateStudentId();
+      const kelas = kelasEl.value.trim();
+
+      let valid = true;
+
+      if (nama.length < 3) {
+        errNama.textContent = "Nama lengkap wajib diisi minimal 3 karakter.";
+        errNama.classList.remove("hidden");
+        namaEl.focus();
+        valid = false;
+      } else {
+        errNama.classList.add("hidden");
+      }
+
+      if (!kelas) {
+        errKelas.textContent = "Silakan pilih asal kelas terlebih dahulu.";
+        errKelas.classList.remove("hidden");
+        if (valid) kelasEl.focus();
+        valid = false;
+      } else {
+        errKelas.classList.add("hidden");
+      }
+
+      if (!valid) return;
+
+      const plan = buildRandomizationPlan();
+
+      session = {
+        student_id: nis,
+        nama_siswa: nama,
+        asal_kelas: kelas,
+        subtestOrder: plan.subtestOrder,
+        slotOrders: plan.slotOrders,
+        optionOrders: plan.optionOrders,
+        rowOrders: plan.rowOrders,
+        state: "EXAM",
+        subtestIdx: 0,
+        slotIdx: 0,
+        tier: "INTI",
+        startedAtMs: Date.now(),
+        itemElapsedSec: 0,
+        tab_major_violations: 0,
+        tab_minor_violations: 0,
+        tab_total_seconds: 0,
+        status_sesi_web: "IN_PROGRESS",
+        logs: [],
+        serverSynced: false
+      };
+
+      saveSessionLocal();
+      requestFullscreenGraceful();
+      startAutosaveLoop();
+      enterCurrentItem(false);
+    }
+
+    document.getElementById("btn-start-test").addEventListener("click", handleStartTest);
+
+    /* ========================================================================
+       8. NAVIGASI SLOT, RENDER SOAL, & DUAL-TIER TIMER
+       ======================================================================== */
+    function getCurrentItemMeta() {
+      if (!session) return null;
+      const subCode = session.subtestOrder[session.subtestIdx];
+      const subObj = SUBTEST_BANK[subCode];
+      if (!subObj) return null;
+
+      const slotOrder = session.slotOrders[subCode] || [];
+      const slotId = slotOrder[session.slotIdx];
+      const slotObj = subObj.slots.find(s => s.slot_id === slotId);
+      if (!slotObj) return null;
+
+      const item = session.tier === "INTI" ? slotObj.inti : slotObj.down;
+      return { subCode, subObj, slotObj, item, totalSlots: slotOrder.length };
+    }
+
+    function formatMMSS(totalSec) {
+      const clamped = Math.max(0, Math.ceil(totalSec));
+      const m = Math.floor(clamped / 60);
+      const s = clamped % 60;
+      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    function updateTimerUI(remainingSec) {
+      const display = document.getElementById("timer-display");
+      const pill = document.getElementById("timer-pill");
+      if (!display || !pill) return;
+
+      display.textContent = formatMMSS(remainingSec);
+
+      pill.classList.remove(
+        "bg-blue-50", "border-blue-200", "text-blue-700",
+        "bg-amber-50", "border-amber-400", "text-amber-800",
+        "bg-red-600", "border-red-800", "text-white", "timer-critical"
+      );
+
+      if (remainingSec <= 10) {
+        pill.classList.add("bg-red-600", "border-red-800", "text-white", "timer-critical");
+      } else if (remainingSec <= 25) {
+        pill.classList.add("bg-amber-50", "border-amber-400", "text-amber-800");
+      } else {
+        pill.classList.add("bg-blue-50", "border-blue-200", "text-blue-700");
+      }
+    }
+
+    function isInputComplete(item) {
+      if (!item) return false;
+      if (item.format === "PG_5" || item.format === "PG_PQ_4") {
+        return typeof currentInputDraft === "string" && currentInputDraft.length > 0;
+      }
+      if (item.format === "PGK_TABEL") {
+        if (!currentInputDraft || typeof currentInputDraft !== "object") return false;
+        return item.rows.every(r => currentInputDraft[r.id] === "B" || currentInputDraft[r.id] === "S");
+      }
+      if (item.format === "ISIAN_ANGKA" || item.format === "ISIAN_KATA") {
+        return canonicalizeAnswer(item, currentInputDraft).length > 0;
+      }
+      return false;
+    }
+
+    function updateActionButtonsState(item) {
+      const elapsed = session ? session.itemElapsedSec : 0;
+      const softRemain = Math.ceil(SIM_CONFIG.SOFT_LOCK_SECONDS - elapsed);
+      const softLocked = elapsed < SIM_CONFIG.SOFT_LOCK_SECONDS;
+
+      const softBadge = document.getElementById("soft-lock-badge");
+      const submitBtn = document.getElementById("btn-submit-item");
+
+      if (softLocked) {
+        softBadge.textContent = `Cermati soal (${Math.max(1, softRemain)} dtk)`;
+        softBadge.classList.remove("hidden");
+      } else {
+        softBadge.classList.add("hidden");
+      }
+
+      submitBtn.disabled = softLocked || !isInputComplete(item) || isSubmittingItem;
+
+      // Tombol Belum Paham hanya untuk Soal Inti
+      const bpWrap = document.getElementById("belum-paham-wrapper");
+      const bpBtn = document.getElementById("btn-belum-paham");
+      const bpText = document.getElementById("btn-belum-paham-text");
+
+      if (item.lapis === "INTI") {
+        bpWrap.classList.remove("hidden");
+        const bpLocked = elapsed < SIM_CONFIG.BELUM_PAHAM_UNLOCK_SEC;
+        bpBtn.disabled = bpLocked || isSubmittingItem;
+        bpText.textContent = bpLocked
+          ? `Belum Paham — Coba Soal Dasar (${Math.ceil(SIM_CONFIG.BELUM_PAHAM_UNLOCK_SEC - elapsed)} dtk)`
+          : "Belum Paham — Coba Soal Dasar";
+      } else {
+        bpWrap.classList.add("hidden");
+      }
+    }
+
+    function getFormatLabel(format) {
+      switch (format) {
+        case "PG_5": return "Pilihan Ganda";
+        case "PG_PQ_4": return "Perbandingan Kuantitas (P vs Q)";
+        case "PGK_TABEL": return "Benar / Salah (Tabel)";
+        case "ISIAN_ANGKA": return "Isian Singkat Angka";
+        case "ISIAN_KATA": return "Isian Singkat 1 Kata";
+        default: return "Soal";
+      }
+    }
+
+    function enterCurrentItem(isResume) {
+      stopItemTimer();
+      isSubmittingItem = false;
+
+      const meta = getCurrentItemMeta();
+      if (!meta) {
+        finalizeSession("COMPLETED");
+        return;
+      }
+
+      const { subObj, item, totalSlots } = meta;
+      session.state = "EXAM";
+      if (!isResume) {
+        session.itemElapsedSec = 0;
+      }
+
+      // Reset draft input sesuai format
+      currentInputDraft = item.format === "PGK_TABEL" ? {} : "";
+
+      // Update Header & Badge tanpa memunculkan ID soal mentah
+      const tierLabel = item.lapis === "INTI" ? "Soal Inti" : "Soal Dasar (Verifikasi)";
+      document.getElementById("header-subtest-badge").textContent = subObj.name;
+      document.getElementById("header-tier-label").textContent = tierLabel;
+      document.getElementById("exam-subtest-pill").textContent = subObj.name;
+      document.getElementById("exam-tier-pill").textContent = tierLabel;
+      document.getElementById("exam-tier-pill").className =
+        item.lapis === "INTI"
+          ? "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200"
+          : "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300";
+
+      document.getElementById("exam-progress-text").textContent =
+        `Subtes ${session.subtestIdx + 1}/${session.subtestOrder.length} • Soal ${session.slotIdx + 1}/${totalSlots}`;
+      document.getElementById("exam-student-tag").textContent = session.nama_siswa;
+      document.getElementById("exam-topic-label").textContent = item.label_materi;
+      document.getElementById("exam-format-badge").textContent = getFormatLabel(item.format);
+
+      // Render Naskah Soal
+      const stemEl = document.getElementById("question-stem");
+      stemEl.innerHTML = item.stemHtml;
+
+      // Render Input Area sesuai format soal
+      renderQuestionInputArea(item);
+
+      // Tampilkan layar soal & hilangkan blur jika tidak sedang melanggar
+      showView("view-exam");
+      document.getElementById("exam-question-card").classList.remove("exam-privacy-blur");
+
+      // Render MathJax dengan antrean auto-retry
+      typesetMath(document.getElementById("exam-question-card"), 0);
+
+      // Jalankan timer per butir soal (presisi 0.1 detik)
+      let lastTickMs = Date.now();
+      const initialRemaining = Math.max(0, item.t_hard - session.itemElapsedSec);
+      updateTimerUI(initialRemaining);
+      updateActionButtonsState(item);
+      saveSessionLocal();
+
+      if (initialRemaining <= 0) {
+        submitCurrentItem("TIMEOUT");
+        return;
+      }
+
+      itemTimerInterval = setInterval(() => {
+        if (!session || session.state !== "EXAM" || isSubmittingItem) return;
+        const now = Date.now();
+        const dt = (now - lastTickMs) / 1000;
+        lastTickMs = now;
+
+        session.itemElapsedSec = Math.min(item.t_hard, session.itemElapsedSec + dt);
+        const remaining = Math.max(0, item.t_hard - session.itemElapsedSec);
+
+        updateTimerUI(remaining);
+        updateActionButtonsState(item);
+
+        if (remaining <= 0) {
+          stopItemTimer();
+          submitCurrentItem("TIMEOUT");
+        }
+      }, 200);
+    }
+
+    function renderQuestionInputArea(item) {
+      const area = document.getElementById("question-input-area");
+      area.innerHTML = "";
+
+      if (item.format === "PG_5" || item.format === "PG_PQ_4") {
+        const letters = ["A", "B", "C", "D", "E"];
+        const orderedIds = session.optionOrders[item.item_id] || item.options.map(o => o.id);
+
+        orderedIds.forEach((optId, idx) => {
+          const optObj = item.options.find(o => o.id === optId);
+          if (!optObj) return;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.optId = optObj.id;
+          btn.className =
+            "option-choice w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/40 transition flex items-start gap-3.5 cursor-pointer";
+          btn.innerHTML = `
+            <span class="option-letter flex-shrink-0 w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center mt-0.5 border border-slate-200">
+              ${letters[idx] || idx + 1}
+            </span>
+            <span class="text-sm sm:text-base text-slate-800 leading-relaxed flex-grow">${optObj.text}</span>
+          `;
+
+          btn.addEventListener("click", () => {
+            currentInputDraft = optObj.id;
+            area.querySelectorAll(".option-choice").forEach(el => {
+              const selected = el.dataset.optId === currentInputDraft;
+              el.classList.toggle("border-blue-600", selected);
+              el.classList.toggle("bg-blue-50", selected);
+              el.classList.toggle("ring-2", selected);
+              el.classList.toggle("ring-blue-200", selected);
+              el.classList.toggle("border-slate-200", !selected);
+              el.classList.toggle("bg-white", !selected);
+
+              const badge = el.querySelector(".option-letter");
+              if (badge) {
+                badge.classList.toggle("bg-blue-700", selected);
+                badge.classList.toggle("text-white", selected);
+                badge.classList.toggle("border-blue-700", selected);
+                badge.classList.toggle("bg-slate-100", !selected);
+                badge.classList.toggle("text-slate-700", !selected);
+                badge.classList.toggle("border-slate-200", !selected);
+              }
+            });
+            updateActionButtonsState(item);
+          });
+
+          area.appendChild(btn);
+        });
+      } else if (item.format === "PGK_TABEL") {
+        const orderedRowIds = session.rowOrders[item.item_id] || item.rows.map(r => r.id);
+        const wrapper = document.createElement("div");
+        wrapper.className = "overflow-x-auto rounded-xl border border-slate-300 shadow-sm";
+
+        let rowsHtml = "";
+        orderedRowIds.forEach((rId, idx) => {
+          const rowObj = item.rows.find(r => r.id === rId);
+          if (!rowObj) return;
+          rowsHtml += `
+            <tr class="border-t border-slate-200 ${idx % 2 === 0 ? "bg-white" : "bg-slate-50/60"}">
+              <td class="py-3.5 px-4 text-sm text-slate-800 leading-relaxed">
+                <span class="font-bold text-slate-400 mr-1.5">${idx + 1}.</span>${rowObj.text}
+              </td>
+              <td class="py-3.5 px-3 text-center align-middle">
+                <label class="inline-flex items-center justify-center p-2 rounded-lg hover:bg-emerald-50 cursor-pointer">
+                  <input type="radio" name="pgk_${rowObj.id}" value="B" data-row-id="${rowObj.id}" class="pgk-radio w-5 h-5 accent-emerald-600 cursor-pointer" />
+                </label>
+              </td>
+              <td class="py-3.5 px-3 text-center align-middle">
+                <label class="inline-flex items-center justify-center p-2 rounded-lg hover:bg-red-50 cursor-pointer">
+                  <input type="radio" name="pgk_${rowObj.id}" value="S" data-row-id="${rowObj.id}" class="pgk-radio w-5 h-5 accent-red-600 cursor-pointer" />
+                </label>
+              </td>
+            </tr>
+          `;
+        });
+
+        wrapper.innerHTML = `
+          <table class="w-full border-collapse text-left">
+            <thead>
+              <tr class="bg-slate-100 text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                <th class="py-3 px-4">Pernyataan</th>
+                <th class="py-3 px-3 text-center w-20 sm:w-24 text-emerald-700">Benar</th>
+                <th class="py-3 px-3 text-center w-20 sm:w-24 text-red-700">Salah</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+
+        area.appendChild(wrapper);
+
+        area.querySelectorAll(".pgk-radio").forEach(radio => {
+          radio.addEventListener("change", e => {
+            const rowId = e.target.dataset.rowId;
+            currentInputDraft[rowId] = e.target.value;
+            updateActionButtonsState(item);
+          });
+        });
+      } else if (item.format === "ISIAN_ANGKA" || item.format === "ISIAN_KATA") {
+        const box = document.createElement("div");
+        box.className = "rounded-xl bg-blue-50/50 border border-blue-200 p-5";
+        box.innerHTML = `
+          <label for="short-answer-input" class="block text-xs font-bold uppercase tracking-wider text-blue-800 mb-2">
+            Jawabanmu
+          </label>
+          <input
+            type="text"
+            id="short-answer-input"
+            autocomplete="off"
+            spellcheck="false"
+            inputmode="${item.format === "ISIAN_ANGKA" ? "numeric" : "text"}"
+            placeholder="${item.placeholder || "Ketik jawabanmu di sini..."}"
+            class="w-full sm:max-w-md px-4 py-3 rounded-xl border-2 border-slate-300 bg-white text-slate-900 font-semibold text-base focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-600 transition select-text"
+          />
+        `;
+        area.appendChild(box);
+
+        const inp = document.getElementById("short-answer-input");
+        inp.addEventListener("input", () => {
+          currentInputDraft = inp.value;
+          updateActionButtonsState(item);
+        });
+        inp.addEventListener("keydown", e => {
+          if (e.key === "Enter") {
+            const submitBtn = document.getElementById("btn-submit-item");
+            if (!submitBtn.disabled) {
+              submitCurrentItem("ANSWERED");
+            }
+          }
+        });
+        setTimeout(() => inp.focus(), 60);
+      }
+    }
+
+    /* ========================================================================
+       9. PENGIRIMAN BUTIR & PERCABANGAN ADAPTIF 2 LAPIS
+       ======================================================================== */
+    async function submitCurrentItem(statusRespon) {
+      if (!session || session.state !== "EXAM" || isSubmittingItem) return;
+      isSubmittingItem = true;
+      stopItemTimer();
+
+      const meta = getCurrentItemMeta();
+      if (!meta) {
+        isSubmittingItem = false;
+        return;
+      }
+
+      const { item, totalSlots } = meta;
+
+      const waktuAktual =
+        statusRespon === "TIMEOUT"
+          ? Number(item.t_hard.toFixed(1))
+          : Number(Math.min(item.t_hard, Math.max(0.1, session.itemElapsedSec)).toFixed(1));
+
+      const jawabanKanonik =
+        statusRespon === "ANSWERED" ? canonicalizeAnswer(item, currentInputDraft) : "";
+
+      const flagRapid =
+        statusRespon === "ANSWERED" && waktuAktual < item.t_min ? 1 : 0;
+
+      // Rekam log butir ini
+      session.logs.push({
+        subtes: item.subtes,
+        slot_id: item.slot_id,
+        lapis: item.lapis,
+        status_respon: statusRespon,
+        jawaban_siswa: jawabanKanonik,
+        waktu_aktual_sec: waktuAktual,
+        flag_rapid_guess: flagRapid
+      });
+
+      // Tentukan cabang adaptif
+      let goToDown = false;
+      if (item.lapis === "INTI") {
+        if (statusRespon === "ANSWERED" && flagRapid === 0) {
+          const isMatch = await verifyAnswerHash(item, jawabanKanonik);
+          goToDown = !isMatch;
+        } else {
+          // TIMEOUT, BELUM_PAHAM, atau Suspected Rapid Guess -> turun ke Lapis 2
+          goToDown = true;
+        }
+      }
+
+      if (goToDown) {
+        session.tier = "DOWN";
+        session.itemElapsedSec = 0;
+        saveSessionLocal();
+        enterCurrentItem(false);
+        return;
+      }
+
+      // Lanjut ke slot berikutnya dalam subtes yang sama
+      if (session.slotIdx + 1 < totalSlots) {
+        session.slotIdx += 1;
+        session.tier = "INTI";
+        session.itemElapsedSec = 0;
+        saveSessionLocal();
+        enterCurrentItem(false);
+        return;
+      }
+
+      // Subtes ini selesai -> cek subtes berikutnya
+      const finishedSubtestName = meta.subObj.name;
+      if (session.subtestIdx + 1 < session.subtestOrder.length) {
+        session.subtestIdx += 1;
+        session.slotIdx = 0;
+        session.tier = "INTI";
+        session.itemElapsedSec = 0;
+        session.state = "TRANSITION";
+        saveSessionLocal();
+        enterTransitionView(finishedSubtestName);
+        return;
+      }
+
+      // Seluruh 3 subtes selesai
+      finalizeSession("COMPLETED");
+    }
+
+    document.getElementById("btn-submit-item").addEventListener("click", () => {
+      submitCurrentItem("ANSWERED");
+    });
+
+    document.getElementById("btn-belum-paham").addEventListener("click", () => {
+      submitCurrentItem("BELUM_PAHAM");
+    });
+
+    /* ========================================================================
+       10. LAYAR JEDA TRANSISI ANTAR-SUBTES (15 DETIK, PROCTORING NONAKTIF)
+       ======================================================================== */
+    function enterTransitionView(completedSubtestName) {
+      stopItemTimer();
+      clearAwayState();
+      if (transitionInterval) {
+        clearInterval(transitionInterval);
+        transitionInterval = null;
+      }
+
+      const nextCode = session.subtestOrder[session.subtestIdx];
+      const nextSub = SUBTEST_BANK[nextCode];
+
+      document.getElementById("transition-completed-label").textContent =
+        completedSubtestName ? `${completedSubtestName} Selesai` : "Subtes Sebelumnya Selesai";
+      document.getElementById("transition-next-subtest").textContent =
+        nextSub ? nextSub.name : nextCode;
+      document.getElementById("transition-subtest-progress").textContent =
+        `Subtes ${session.subtestIdx + 1} dari ${session.subtestOrder.length}`;
+
+      let remain = SIM_CONFIG.TRANSITION_SECONDS;
+      document.getElementById("transition-countdown").textContent = String(remain);
+
+      showView("view-transition");
+
+      transitionInterval = setInterval(() => {
+        remain -= 1;
+        document.getElementById("transition-countdown").textContent = String(Math.max(0, remain));
+        if (remain <= 0) {
+          startNextSubtestFromTransition();
+        }
+      }, 1000);
+    }
+
+    function startNextSubtestFromTransition() {
+      if (transitionInterval) {
+        clearInterval(transitionInterval);
+        transitionInterval = null;
+      }
+      if (!session || session.state !== "TRANSITION") return;
+      if (!isInFullscreen()) {
+        requestFullscreenGraceful();
+      }
+      enterCurrentItem(false);
+    }
+
+    document.getElementById("btn-skip-transition").addEventListener("click", startNextSubtestFromTransition);
+
+    /* ========================================================================
+       11. PENGAWASAN FOKUS LAYAR PROGRESIF + DETEKSI ESC FULLSCREEN
+       ======================================================================== */
+    function clearAwayState() {
+      isAway = false;
+      awayStartTime = 0;
+      if (awayWatchInterval) {
+        clearInterval(awayWatchInterval);
+        awayWatchInterval = null;
+      }
+      if (fullscreenExitTimer) {
+        clearTimeout(fullscreenExitTimer);
+        fullscreenExitTimer = null;
+      }
+    }
+
+    function onLeaveExamFocus() {
+      if (!session || session.state !== "EXAM") return;
+      if (isAway) return;
+
+      isAway = true;
+      awayStartTime = Date.now();
+      document.getElementById("exam-question-card").classList.add("exam-privacy-blur");
+
+      if (awayWatchInterval) clearInterval(awayWatchInterval);
+      awayWatchInterval = setInterval(() => {
+        if (!isAway || !session || session.state !== "EXAM") {
+          clearInterval(awayWatchInterval);
+          awayWatchInterval = null;
+          return;
+        }
+        const elapsedAway = (Date.now() - awayStartTime) / 1000;
+        if (session.tab_total_seconds + elapsedAway >= 30.0) {
+          session.tab_total_seconds = Number((session.tab_total_seconds + elapsedAway).toFixed(1));
+          session.tab_major_violations = Math.max(session.tab_major_violations + 1, 3);
+          clearAwayState();
+          saveSessionLocal();
+          finalizeSession("TERMINATED_VIOLATION");
+        }
+      }, 1000);
+    }
+
+    function onReturnExamFocus() {
+      if (!session || session.state !== "EXAM") {
+        clearAwayState();
+        return;
+      }
+      if (!isAway) return;
+
+      const deltaSec = Math.max(0, (Date.now() - awayStartTime) / 1000);
+      clearAwayState();
+
+      let triggeredMajor = false;
+      let reasonText = "";
+
+      if (deltaSec < 2.0) {
+        // Grace period: gangguan ringan < 2 dtk; setiap kelipatan 3 -> +1 major
+        session.tab_minor_violations = (session.tab_minor_violations || 0) + 1;
+        if (session.tab_minor_violations % 3 === 0) {
+          session.tab_major_violations += 1;
+          triggeredMajor = true;
+          reasonText = "Kamu terdeteksi berulang kali mengalihkan fokus dari halaman tes (akumulasi 3 gangguan singkat).";
+        }
+      } else {
+        session.tab_total_seconds = Number((session.tab_total_seconds + deltaSec).toFixed(1));
+        if (deltaSec >= 3.0) {
+          session.tab_major_violations += 1;
+          triggeredMajor = true;
+          reasonText = `Kamu terdeteksi meninggalkan halaman tes selama ${deltaSec.toFixed(1)} detik.`;
+        }
+      }
+
+      saveSessionLocal();
+
+      // Cek batas Auto-Terminate: 3x pelanggaran berarti ATAU akumulasi >= 30 detik
+      if (session.tab_major_violations >= 3 || session.tab_total_seconds >= 30.0) {
+        finalizeSession("TERMINATED_VIOLATION");
+        return;
+      }
+
+      if (triggeredMajor) {
+        showViolationModal(session.tab_major_violations, reasonText, !isInFullscreen());
+      } else {
+        document.getElementById("exam-question-card").classList.remove("exam-privacy-blur");
+      }
+    }
+
+    function handleFullscreenChange() {
+      if (!session || session.state !== "EXAM") return;
+      if (isIntentionalExitFullscreen) return;
+
+      if (!isInFullscreen()) {
+        // Tunda 180ms agar Alt+Tab (yang memicu blur/hidden sekaligus) tidak terhitung ganda
+        if (fullscreenExitTimer) clearTimeout(fullscreenExitTimer);
+        fullscreenExitTimer = setTimeout(() => {
+          fullscreenExitTimer = null;
+          if (!session || session.state !== "EXAM") return;
+          if (isIntentionalExitFullscreen || isAway || isInFullscreen()) return;
+
+          // Modal peringatan sudah terbuka -> jangan hitung ganda
+          if (!document.getElementById("modal-violation").classList.contains("hidden")) return;
+
+          document.getElementById("exam-question-card").classList.add("exam-privacy-blur");
+          session.tab_major_violations += 1;
+          session.tab_total_seconds = Number((session.tab_total_seconds + 3.0).toFixed(1));
+          saveSessionLocal();
+
+          if (session.tab_major_violations >= 3 || session.tab_total_seconds >= 30.0) {
+            finalizeSession("TERMINATED_VIOLATION");
+            return;
+          }
+
+          showViolationModal(
+            session.tab_major_violations,
+            "Kamu terdeteksi keluar dari mode Layar Penuh (menekan Esc/F11) saat ujian berlangsung.",
+            true
+          );
+        }, 180);
+      }
+    }
+
+    function showViolationModal(majorCount, reasonText, shouldReenterFullscreen) {
+      needReenterFullscreenOnClose = !!shouldReenterFullscreen;
+
+      const modal = document.getElementById("modal-violation");
+      const card = document.getElementById("modal-violation-card");
+      const icon = document.getElementById("modal-violation-icon");
+      const title = document.getElementById("modal-violation-title");
+      const body = document.getElementById("modal-violation-body");
+      const meta = document.getElementById("modal-violation-meta");
+      const closeBtn = document.getElementById("btn-close-violation");
+
+      if (majorCount === 1) {
+        card.className = "bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border-t-8 border-amber-400";
+        icon.className = "w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0";
+        title.textContent = "Peringatan 1/3";
+        body.textContent = `${reasonText} Tetaplah fokus di halaman tes agar hasil pemetaanmu valid.`;
+        closeBtn.className = "mt-6 w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow transition cursor-pointer";
+      } else {
+        card.className = "bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border-t-8 border-orange-600";
+        icon.className = "w-11 h-11 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center flex-shrink-0";
+        title.textContent = "Peringatan Terakhir (2/3)";
+        body.textContent = `${reasonText} Pelanggaran berikutnya atau akumulasi keluar layar >= 30 detik akan menghentikan sesimu secara otomatis!`;
+        closeBtn.className = "mt-6 w-full py-3 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow transition cursor-pointer";
+      }
+
+      closeBtn.textContent = needReenterFullscreenOnClose
+        ? "Saya Mengerti, Kembali ke Layar Penuh"
+        : "Saya Mengerti, Lanjutkan";
+
+      meta.textContent = `Pelanggaran berarti: ${majorCount}/3 • Akumulasi keluar layar: ${session.tab_total_seconds.toFixed(1)} / 30.0 detik`;
+      modal.classList.remove("hidden");
+    }
+
+    document.getElementById("btn-close-violation").addEventListener("click", () => {
+      document.getElementById("modal-violation").classList.add("hidden");
+      document.getElementById("exam-question-card").classList.remove("exam-privacy-blur");
+      if (needReenterFullscreenOnClose && !isInFullscreen()) {
+        requestFullscreenGraceful();
+      }
+      needReenterFullscreenOnClose = false;
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        onLeaveExamFocus();
+      } else {
+        onReturnExamFocus();
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      onLeaveExamFocus();
+    });
+
+    window.addEventListener("focus", () => {
+      if (!document.hidden) {
+        onReturnExamFocus();
+      }
+    });
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+
+    // Proteksi ringan anti-salin selama layar ujian (tanpa menghambat input isian)
+    document.addEventListener("contextmenu", e => {
+      if (session && session.state === "EXAM") {
+        e.preventDefault();
+      }
+    });
+
+    /* ========================================================================
+       12. FINALISASI SESI, PAYLOAD BATCH, & PENGIRIMAN KE GOOGLE APPS SCRIPT
+       ======================================================================== */
+    function buildBatchPayload() {
+      const totalDurationSec = session.finishedAtMs && session.startedAtMs
+        ? Math.max(1, Math.round((session.finishedAtMs - session.startedAtMs) / 1000))
+        : Math.max(1, Math.round((Date.now() - (session.startedAtMs || Date.now())) / 1000));
+
+      return {
+        student_id: session.student_id,
+        nama_siswa: session.nama_siswa,
+        asal_kelas: session.asal_kelas,
+        urutan_subtes: (session.subtestOrder || []).join(" -> "),
+        tab_major_violations: session.tab_major_violations || 0,
+        tab_total_seconds: Number((session.tab_total_seconds || 0).toFixed(1)),
+        status_sesi_web: session.status_sesi_web,
+        total_duration_sec: totalDurationSec,
+        logs: session.logs || []
+      };
+    }
+
+    async function finalizeSession(finalStatus) {
+      if (!session) return;
+      if (session.state === "COMPLETED" || session.state === "TERMINATED") return;
+
+      stopAllTimers();
+      clearAwayState();
+      document.getElementById("modal-violation").classList.add("hidden");
+
+      session.status_sesi_web = finalStatus;
+      session.state = finalStatus === "COMPLETED" ? "COMPLETED" : "TERMINATED";
+      session.finishedAtMs = Date.now();
+      saveSessionLocal();
+
       // Keluar dari fullscreen secara halus
       isIntentionalExitFullscreen = true;
       try {
