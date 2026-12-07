@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROAD TO SNBT 2027 — Simulasi Placement Test Adaptif SNBT | Brain Academy Bogor Permata</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Konfigurasi MathJax 3 (Delimiter $...$ dan $$...$$) -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      startup: {
+        typeset: false
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap');
+
+    :root {
+      --ba-blue: #1d4ed8;
+      --ba-blue-dark: #1e3a8a;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .font-mono-timer {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Animasi berkedip tegas untuk timer <= 10 detik */
+    @keyframes timerBlink {
+      0%, 100% {
+        background-color: #dc2626;
+        border-color: #991b1b;
+        color: #ffffff;
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55);
+      }
+      50% {
+        background-color: #fee2e2;
+        border-color: #ef4444;
+        color: #b91c1c;
+        box-shadow: 0 0 0 8px rgba(220, 38, 38, 0);
+      }
+    }
+
+    .timer-critical {
+      animation: timerBlink 0.9s infinite;
+    }
+
+    /* Perapian elemen MathJax agar selaras dengan teks */
+    mjx-container {
+      margin: 0 0.08em !important;
+      font-size: 1.03em !important;
+    }
+
+    /* Blur privasi saat jendela kehilangan fokus pada mode EXAM */
+    .exam-privacy-blur {
+      filter: blur(10px);
+      pointer-events: none;
+      transition: filter 0.15s ease;
+    }
+
+    /* Transisi lembut antar layar */
+    .fade-in {
+      animation: fadeInUp 0.25s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900">
+
+  <!-- ======================================================================
+       HEADER UTAMA (STICKY)
+       ====================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Header Kiri: 2 Logo Resmi + Teks + Badge Simulasi -->
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <a href="https://ibb.co.com/FqHthPMJ" target="_blank" rel="noopener noreferrer" title="Ruangguru">
+            <img src="https://i.ibb.co.com/YT0GNrM8/15deeda1acc777b4a36da6456.jpg" alt="Ruangguru" class="h-8 w-8 sm:h-9 sm:w-9 rounded-lg object-cover shadow-sm">
+          </a>
+          <a href="https://ibb.co.com/6cdwc3RP" target="_blank" rel="noopener noreferrer" title="Brain Academy">
+            <img src="https://i.ibb.co.com/fVcFVhYp/logo-header-ba-2.png" alt="Brain Academy" class="h-8 sm:h-9 w-auto object-contain">
+          </a>
+        </div>
+        <div class="h-7 w-px bg-slate-200 hidden sm:block"></div>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 min-w-0">
+          <span class="text-xs sm:text-sm font-bold text-slate-800 tracking-tight truncate">
+            BAC Bogor - Permata (Road to SNBT 2027)
+          </span>
+          <span class="inline-flex items-center w-fit px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-amber-100 text-amber-800 border border-amber-300">
+            MODE SIMULASI 3 SUBTES
+          </span>
+        </div>
+      </div>
+
+      <!-- Header Kanan: Aktif HANYA saat layar soal (EXAM) -->
+      <div id="header-exam-status" class="hidden flex items-center gap-2 sm:gap-3 ml-auto">
+        <!-- Badge Subtes & Penanda Lapis Halus -->
+        <div class="hidden md:flex flex-col items-end">
+          <span id="header-subtest-badge" class="text-xs font-bold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+            Penalaran Umum
+          </span>
+          <span id="header-tier-label" class="text-[11px] font-medium text-slate-500 mt-0.5">
+            Soal Inti
+          </span>
+        </div>
+
+        <!-- Floating Countdown Timer per Butir Soal -->
+        <div id="timer-pill" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl border-2 font-mono-timer transition-colors duration-200 bg-blue-50 border-blue-200 text-blue-700 shadow-sm">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span id="timer-display" class="text-base sm:text-lg font-bold tracking-wider">00:00</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       KONTEN UTAMA
+       ====================================================================== -->
+  <main class="flex-grow flex items-center justify-center px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- 1. HALAMAN AWAL (ZERO-FRICTION ENTRY) -->
+    <section id="view-entry" class="w-full max-w-3xl fade-in">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+        <!-- Banner Judul -->
+        <div class="bg-gradient-to-br from-blue-50 via-white to-slate-50 px-6 sm:px-10 pt-8 pb-6 border-b border-slate-200 text-center">
+          <h1 class="text-2xl sm:text-4xl font-extrabold text-blue-700 tracking-tight uppercase">
+            ROAD TO SNBT 2027
+          </h1>
+          <p class="mt-2 text-sm sm:text-base font-semibold text-slate-600">
+            Simulasi Placement Test Adaptif SNBT — Brain Academy Bogor Permata
+          </p>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <!-- Formulir Identitas Ringkas -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label for="input-nama" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Nama Lengkap Peserta <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="input-nama"
+                autocomplete="name"
+                placeholder="Contoh: Nadya Putri Maharani"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+              />
+              <p id="err-nama" class="hidden mt-1.5 text-xs font-semibold text-red-600"></p>
+            </div>
+
+            <div>
+              <label for="input-nis" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                ID Peserta / NIS <span class="text-slate-400 font-normal">(opsional)</span>
+              </label>
+              <input
+                type="text"
+                id="input-nis"
+                placeholder="Kosongkan untuk generate otomatis"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+              />
+            </div>
+
+            <div>
+              <label for="input-kelas" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Asal Kelas <span class="text-red-500">*</span>
+              </label>
+              <select
+                id="input-kelas"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+              >
+                <option value="">— Pilih Asal Kelas —</option>
+                <option value="12 IPA 1">12 IPA 1</option>
+                <option value="12 IPA 2">12 IPA 2</option>
+                <option value="12 IPS 1">12 IPS 1</option>
+                <option value="Tim Akademik (Penguji)">Tim Akademik (Penguji)</option>
+              </select>
+              <p id="err-kelas" class="hidden mt-1.5 text-xs font-semibold text-red-600"></p>
+            </div>
+          </div>
+
+          <!-- Kotak Petunjuk Singkat (Edisi Siswa) -->
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-bold">i</span>
+              <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Petunjuk Singkat Pelaksanaan</h2>
+            </div>
+            <ul class="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+              <li class="flex items-start gap-2.5">
+                <span class="font-bold text-blue-700 mt-0.5">1.</span>
+                <span>Simulasi ini mencakup <strong>3 subtes (PK, PU, PBM)</strong> dengan sistem adaptif 2 lapis (minimal 3 soal, maksimal 6 soal).</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="font-bold text-blue-700 mt-0.5">2.</span>
+                <span>Urutan subtes, soal, opsi, dan baris tabel diacak per perangkat (kecuali format baku <em>P vs Q</em>).</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="font-bold text-blue-700 mt-0.5">3.</span>
+                <span>Waktu dihitung per butir soal. Jika belum memahami Soal Inti, klik tombol <strong>"Belum Paham — Coba Soal Dasar"</strong> daripada menebak asal.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="font-bold text-red-600 mt-0.5">4.</span>
+                <span>Dilarang berpindah tab/aplikasi atau keluar layar ujian: pelanggaran <strong>&ge; 3 detik</strong> memicu Peringatan 1/3 dan 2/3; pelanggaran ke-3 atau akumulasi <strong>&ge; 30 detik</strong> akan menghentikan tes secara otomatis (<strong>AUTO-TERMINATE / TIDAK VALID</strong>).</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Tombol Mulai Placement Test -->
+          <button
+            id="btn-start-test"
+            type="button"
+            class="w-full py-3.5 px-6 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-blue-700/20 transition flex items-center justify-center gap-2"
+          >
+            <span>Mulai Placement Test</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LAYAR JEDA TRANSISI ANTAR-SUBTES (15 DETIK) -->
+    <section id="view-transition" class="hidden w-full max-w-xl fade-in">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-8 sm:p-10 text-center">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+          </svg>
+          <span id="transition-completed-label">Subtes Sebelumnya Selesai</span>
+        </div>
+
+        <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">
+          Jeda Transisi Antar-Subtes
+        </p>
+        <h2 id="transition-next-subtest" class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">
+          Pengetahuan Kuantitatif
+        </h2>
+        <p id="transition-subtest-progress" class="mt-1 text-sm font-medium text-blue-700">
+          Subtes 2 dari 3
+        </p>
+
+        <!-- Lingkaran Hitung Mundur -->
+        <div class="my-7 flex flex-col items-center">
+          <div class="w-24 h-24 rounded-full bg-blue-50 border-4 border-blue-600 flex items-center justify-center shadow-inner">
+            <span id="transition-countdown" class="font-mono-timer text-3xl font-extrabold text-blue-700">15</span>
+          </div>
+          <p class="mt-3 text-xs text-slate-500">
+            Subtes berikutnya akan dimulai otomatis dalam beberapa detik.<br />
+            <span class="text-emerald-700 font-semibold">Sensor fokus layar dijeda sementara selama masa transisi ini.</span>
+          </p>
+        </div>
+
+        <button
+          id="btn-skip-transition"
+          type="button"
+          class="w-full py-3.5 px-6 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm sm:text-base shadow-md transition"
+        >
+          Mulai Subtes Berikutnya Sekarang
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. LAYAR PENGERJAAN SOAL (EXAM) -->
+    <section id="view-exam" class="hidden w-full max-w-4xl fade-in no-select">
+      <!-- Bar Info Mobile & Progres Subtes -->
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl border border-slate-200 px-4 py-3 shadow-sm">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="exam-subtest-pill" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">
+            Penalaran Umum
+          </span>
+          <span id="exam-tier-pill" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+            Soal Inti
+          </span>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-semibold text-slate-500">
+          <span id="exam-progress-text">Subtes 1/3 • Bagian 1/1</span>
+          <span class="hidden sm:inline text-slate-300">|</span>
+          <span id="exam-student-tag" class="hidden sm:inline text-slate-600 truncate max-w-[180px]"></span>
+        </div>
+      </div>
+
+      <!-- Kartu Soal Utama -->
+      <div id="exam-question-card" class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden transition-all">
+        <!-- Strip Topik Materi -->
+        <div class="bg-slate-50 px-6 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
+          <span id="exam-topic-label" class="text-xs sm:text-sm font-semibold text-slate-600">
+            Penalaran Umum • Penalaran Deduktif
+          </span>
+          <span id="exam-format-badge" class="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+            Pilihan Ganda
+          </span>
+        </div>
+
+        <!-- Isi Naskah Soal & Area Jawaban -->
+        <div class="p-6 sm:p-8">
+          <div id="question-stem" class="text-slate-800 text-base sm:text-[1.06rem] leading-relaxed space-y-4 mb-6">
+            <!-- Diisi dinamis oleh JS -->
+          </div>
+
+          <div id="question-input-area" class="space-y-3">
+            <!-- Diisi dinamis sesuai format (PG_5, PG_PQ_4, PGK_TABEL, ISIAN_ANGKA, ISIAN_KATA) -->
+          </div>
+        </div>
+
+        <!-- Bar Aksi Bawah Soal -->
+        <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <!-- Kiri: Tombol Belum Paham (HANYA muncul pada Soal Inti) -->
+          <div id="belum-paham-wrapper" class="flex items-center">
+            <button
+              id="btn-belum-paham"
+              type="button"
+              disabled
+              class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+              <span id="btn-belum-paham-text">Belum Paham — Coba Soal Dasar</span>
+            </button>
+          </div>
+
+          <!-- Kanan: Indikator Soft Lock + Tombol Kunci & Lanjut -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:ml-auto">
+            <span id="soft-lock-badge" class="hidden text-center sm:text-right text-xs font-semibold text-slate-500 bg-slate-200/70 px-3 py-1.5 rounded-lg">
+              Cermati soal (5 dtk)
+            </span>
+            <button
+              id="btn-submit-item"
+              type="button"
+              disabled
+              class="px-6 py-3 rounded-xl bg-blue-700 hover:bg-blue-800 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2"
+            >
+              <span>Kunci &amp; Lanjut</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Catatan Fokus Halus -->
+      <p class="mt-3 text-center text-xs text-slate-500">
+        Tetap berada di halaman ujian ini. Sistem pengawasan fokus aktif selama pengerjaan soal berlangsung.
+      </p>
+    </section>
+
+    <!-- 4. LAYAR LOADING PENGIRIMAN DATA -->
+    <section id="view-submitting" class="hidden w-full max-w-md fade-in">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-10 text-center">
+        <div class="w-14 h-14 border-4 border-blue-100 border-t-blue-700 rounded-full animate-spin mx-auto mb-5"></div>
+        <h2 class="text-lg font-bold text-slate-800">Menyimpan Respons Tes...</h2>
+        <p class="mt-1.5 text-sm text-slate-500">
+          Mohon tunggu sebentar dan jangan menutup halaman ini.
+        </p>
+      </div>
+    </section>
+
+    <!-- 5. LAYAR SELESAI TES (EMBARGO MUTLAK — TANPA SKOR / KATEGORI KELAS) -->
+    <section id="view-completed" class="hidden w-full max-w-xl fade-in">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+        <div class="bg-emerald-600 h-2 w-full"></div>
+        <div class="p-8 sm:p-10 text-center">
+          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-5">
+            <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+            </svg>
+          </div>
+
+          <h2 class="text-2xl font-extrabold text-slate-900">
+            Placement Test Selesai &amp; Jawaban Berhasil Tersimpan
+          </h2>
+
+          <p id="completed-message" class="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed">
+            Terima kasih. Seluruh responsmu telah direkam secara otomatis. Hasil pemetaan kemampuan dan penempatan kelas akan diinformasikan setelah evaluasi oleh Tim Akademik.
+          </p>
+
+          <!-- Status Sinkronisasi Server -->
+          <div id="sync-status-box" class="mt-6 rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs text-slate-600 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500">ID Peserta</span>
+              <span id="completed-student-id" class="font-mono font-bold text-slate-800">-</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500">Status Pengiriman</span>
+              <span id="completed-sync-badge" class="font-bold text-emerald-700">Tersimpan</span>
+            </div>
+          </div>
+
+          <!-- Tombol Retry jika terjadi gangguan jaringan -->
+          <div id="retry-sync-wrapper" class="hidden mt-4">
+            <button
+              id="btn-retry-sync"
+              type="button"
+              class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow transition"
+            >
+              Coba Kirim Ulang ke Server
+            </button>
+          </div>
+
+          <!-- Tombol Demo Reset (Khusus Penguji — aktif hanya jika SIM_CONFIG.ENABLE_DEMO_RESET = true) -->
+          <div id="demo-reset-completed-wrap" class="hidden mt-8 pt-5 border-t border-slate-100">
+            <button
+              type="button"
+              onclick="openResetConfirmModal()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-slate-200 transition"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+              </svg>
+              Reset Sesi Demo (Khusus Penguji)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. LAYAR TERMINASI OTOMATIS (AUTO-TERMINATE / TIDAK VALID) -->
+    <section id="view-terminated" class="hidden w-full max-w-xl fade-in">
+      <div class="bg-white rounded-2xl shadow-xl border-2 border-red-600 overflow-hidden">
+        <div class="bg-red-600 px-6 py-4 flex items-center justify-center gap-2 text-white">
+          <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+          </svg>
+          <span class="font-extrabold tracking-wide text-sm sm:text-base uppercase">
+            SESI DIHENTIKAN OTOMATIS (TIDAK VALID)
+          </span>
+        </div>
+
+        <div class="p-8 sm:p-10 text-center">
+          <p class="text-sm sm:text-base font-semibold text-red-700 leading-relaxed">
+            SESI DIHENTIKAN OTOMATIS (TIDAK VALID) — Sistem mendeteksi pelanggaran fokus layar mencapai batas maksimal. Laporan sesi telah dikirim ke Tim Akademik untuk tindak lanjut.
+          </p>
+
+          <div class="mt-6 rounded-xl bg-red-50 border border-red-200 p-4 text-xs text-red-900 space-y-1.5 text-left">
+            <div class="flex justify-between">
+              <span class="text-red-700">Peserta</span>
+              <span id="term-student-info" class="font-bold">-</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-red-700">Pelanggaran Berarti</span>
+              <span id="term-major-count" class="font-bold">0 kali</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-red-700">Akumulasi Keluar Layar</span>
+              <span id="term-total-sec" class="font-bold">0.0 detik</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-red-700">Status Laporan Server</span>
+              <span id="term-sync-badge" class="font-bold">Terkirim</span>
+            </div>
+          </div>
+
+          <div id="term-retry-wrapper" class="hidden mt-4">
+            <button
+              id="btn-term-retry"
+              type="button"
+              class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow transition"
+            >
+              Kirim Ulang Laporan ke Server
+            </button>
+          </div>
+
+          <!-- Tombol Demo Reset (Khusus Penguji — aktif hanya jika SIM_CONFIG.ENABLE_DEMO_RESET = true) -->
+          <div id="demo-reset-terminated-wrap" class="hidden mt-8 pt-5 border-t border-slate-100">
+            <button
+              type="button"
+              onclick="openResetConfirmModal()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-slate-200 transition"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+              </svg>
+              Reset Sesi Demo (Khusus Penguji)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       FOOTER RESMI (PERSIS 9pt DI KIRI)
+       ====================================================================== -->
+  <footer class="bg-white border-t border-slate-200 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      <p class="text-slate-500" style="font-size: 9pt;">
+        Copyright © 2026 Brain Academy Bogor Permata. All rights reserved.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ======================================================================
+       MODAL PERINGATAN PELANGGARAN FOKUS LAYAR (PROCTORING PROGRESIF)
+       ====================================================================== -->
+  <div id="modal-violation" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="modal-violation-card" class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border-t-8 border-amber-400">
+      <div class="p-6 sm:p-7">
+        <div class="flex items-start gap-3.5">
+          <div id="modal-violation-icon" class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+          </div>
+          <div>
+            <h3 id="modal-violation-title" class="text-lg font-extrabold text-slate-900">
+              Peringatan 1/3
+            </h3>
+            <p id="modal-violation-body" class="mt-2 text-sm text-slate-700 leading-relaxed">
+              Kamu terdeteksi meninggalkan halaman tes.
+            </p>
+            <p id="modal-violation-meta" class="mt-3 text-xs font-semibold text-slate-500">
+              Akumulasi keluar layar: 0.0 / 30.0 detik
+            </p>
+          </div>
+        </div>
+
+        <button
+          id="btn-close-violation"
+          type="button"
+          class="mt-6 w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow transition"
+        >
+          Saya Mengerti, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL KONFIRMASI RESET DEMO (CUSTOM — TANPA confirm())
+       ====================================================================== -->
+  <div id="modal-reset-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200">
+      <h3 class="text-base font-extrabold text-slate-900">Reset Sesi Demo?</h3>
+      <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+        Data sesi lokal di browser ini akan dibersihkan agar penguji dapat menguji skenario peserta baru. Data yang sudah terkirim ke Google Sheets tidak terhapus.
+      </p>
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button
+          type="button"
+          onclick="closeResetConfirmModal()"
+          class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 transition"
+        >
+          Batal
+        </button>
+        <button
+          type="button"
+          onclick="executeDemoReset()"
+          class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow transition"
+        >
+          Ya, Reset Sesi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       LOGIKA APLIKASI CBT ADAPTIF 2 LAPIS (VANILLA JS MURNI)
+       ====================================================================== -->
+  <script>
+    "use strict";
+
+    /* ========================================================================
+       1. KONFIGURASI UTAMA (SIM_CONFIG)
+       ======================================================================== */
+    const SIM_CONFIG = {
+      GOOGLE_SCRIPT_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbzBRV7l6x2aUlkU1f3hBWXc8sBD_wlY2neL5BXfHwjLdBmKTnMB-92Q5KNHjxYF8SYMtg/exec",
+      TRANSITION_SECONDS: 15,   // Jeda transisi antar-subtes (detik)
+      SOFT_LOCK_SECONDS: 5,     // Kunci tombol "Kunci & Lanjut" di awal soal (detik)
+      BELUM_PAHAM_UNLOCK_SEC: 3,// Jeda singkat aktifnya tombol "Belum Paham" (detik)
+      ENABLE_DEMO_RESET: true,  // Ubah ke false saat produksi asli
+      STORAGE_KEY: "ba_snbt2027_adaptive_sim_v1"
+    };
+
+    /* ========================================================================
+       2. BANK SOAL MODULAR (STERIL — TANPA KUNCI POLOS / MAP PENGECOH)
+          Struktur mendukung ekspansi langsung dari 1 slot/subtes -> 35 slot
+       ======================================================================== */
+    const SUBTEST_BANK = {
+      PU: {
+        code: "PU",
+        name: "Penalaran Umum",
+        slots: [
+          {
+            slot_id: "SIM-PU-01",
+            inti: {
+              item_id: "SIM-PU-01-INTI",
+              subtes: "PU",
+              slot_id: "SIM-PU-01",
+              lapis: "INTI",
+              format: "PG_5",
+              t_min: 12,
+              t_soft: 55,
+              t_hard: 80,
+              shuffleOptions: true,
+              label_materi: "Penalaran Umum • Penalaran Deduktif & Ekuivalensi Logika",
+              // Hash one-way dari (item_id + "::" + canonical_answer); mendukung pula 64-hex SHA-256 dari Code.gs
+              answerHash: "v1:36f6:c438",
+              stemHtml: `
+                <p>Jika kapasitas server cloud ditambah, maka waktu muat aplikasi menjadi lebih cepat atau kapasitas pengguna aktif meningkat dua kali lipat. Jika waktu muat aplikasi menjadi lebih cepat, maka tingkat keluhan pelanggan turun di bawah $5\\%$. Pada evaluasi triwulan ini, tingkat keluhan pelanggan tidak turun di bawah $5\\%$ dan kapasitas pengguna aktif tidak meningkat dua kali lipat.</p>
+                <p class="font-semibold text-slate-900">Simpulan yang <strong>PASTI BENAR</strong> berdasarkan informasi di atas adalah ...</p>
+              `,
+              options: [
+                { id: "OPT_A", text: "Kapasitas server cloud tetap ditambah, tetapi waktu muat aplikasi belum menjadi lebih cepat." },
+                { id: "OPT_B", text: "Kapasitas server cloud tidak ditambah dan waktu muat aplikasi tidak menjadi lebih cepat." },
+                { id: "OPT_C", text: "Jika kapasitas pengguna aktif meningkat dua kali lipat, maka tingkat keluhan pelanggan pasti turun di bawah $5\\%$." },
+                { id: "OPT_D", text: "Kapasitas server cloud tidak ditambah, namun waktu muat aplikasi tetap mungkin menjadi lebih cepat." },
+                { id: "OPT_E", text: "Penyebab utama keluhan pelanggan di atas $5\\%$ adalah tingginya biaya sewa server cloud." }
+              ]
+            },
+            down: {
+              item_id: "SIM-PU-01-DOWN",
+              subtes: "PU",
+              slot_id: "SIM-PU-01",
+              lapis: "DOWN",
+              format: "PG_5",
+              t_min: 7,
+              t_soft: 45,
+              t_hard: 45,
+              shuffleOptions: true,
+              label_materi: "Penalaran Umum • Soal Dasar: Kontraposisi & Modus Tollens",
+              answerHash: null, // Lapis 2 dinilai penuh di server (Code.gs)
+              stemHtml: `
+                <p>Jika daya baterai ponsel turun di bawah $15\\%$, maka mode hemat daya aktif secara otomatis. Saat ini, mode hemat daya pada ponsel Dini tidak aktif.</p>
+                <p class="font-semibold text-slate-900">Simpulan yang <strong>PASTI BENAR</strong> berdasarkan informasi di atas adalah ...</p>
+              `,
+              options: [
+                { id: "OPT_A", text: "Daya baterai ponsel Dini saat ini tidak turun di bawah $15\\%$." },
+                { id: "OPT_B", text: "Daya baterai ponsel Dini saat ini sudah terisi penuh $100\\%$." },
+                { id: "OPT_C", text: "Daya baterai ponsel Dini turun di bawah $15\\%$, tetapi fitur hemat dayanya rusak." },
+                { id: "OPT_D", text: "Jika daya baterai ponsel Dini tidak turun di bawah $15\\%$, maka ponsel sedang diisi daya." },
+                { id: "OPT_E", text: "Mode hemat daya hanya aktif apabila daya baterai ponsel mencapai $0\\%$." }
+              ]
+            }
+          }
+        ]
+      },
+
+      PK: {
+        code: "PK",
+        name: "Pengetahuan Kuantitatif",
+        slots: [
+          {
+            slot_id: "SIM-PK-01",
+            inti: {
+              item_id: "SIM-PK-01-INTI",
+              subtes: "PK",
+              slot_id: "SIM-PK-01",
+              lapis: "INTI",
+              format: "PG_PQ_4",
+              t_min: 12,
+              t_soft: 65,
+              t_hard: 90,
+              shuffleOptions: false, // WAJIB LOCKED untuk format P vs Q
+              label_materi: "Pengetahuan Kuantitatif • Statistika & Optimasi Bilangan Bulat",
+              answerHash: "v1:36f9:be11",
+              stemHtml: `
+                <p>Diketahui tiga bilangan bulat positif <strong>berbeda</strong> $a < b < c$ memiliki median $8$ dan rata-rata $9$.</p>
+                <p>Manakah hubungan yang benar antara kuantitas $P$ dan $Q$ berikut berdasarkan informasi yang diberikan?</p>
+                <div class="my-4 max-w-md mx-auto overflow-hidden rounded-xl border border-slate-300 shadow-sm">
+                  <table class="w-full text-center border-collapse">
+                    <thead>
+                      <tr class="bg-blue-50 border-b border-slate-300">
+                        <th class="py-2.5 px-4 text-sm font-extrabold text-blue-900 border-r border-slate-300 w-1/2">$P$</th>
+                        <th class="py-2.5 px-4 text-sm font-extrabold text-blue-900 w-1/2">$Q$</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr class="bg-white">
+                        <td class="py-4 px-4 text-sm sm:text-base font-medium text-slate-800 border-r border-slate-300">Nilai minimum yang mungkin dari $c$</td>
+                        <td class="py-4 px-4 text-base sm:text-lg font-bold text-slate-900">$12$</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              `,
+              options: [
+                { id: "OPT_A", text: "$P > Q$" },
+                { id: "OPT_B", text: "$Q > P$" },
+                { id: "OPT_C", text: "$P = Q$" },
+                { id: "OPT_D", text: "Informasi yang diberikan tidak cukup untuk memutuskan salah satu dari tiga pilihan di atas." }
+              ]
+            },
+            down: {
+              item_id: "SIM-PK-01-DOWN",
+              subtes: "PK",
+              slot_id: "SIM-PK-01",
+              lapis: "DOWN",
+              format: "ISIAN_ANGKA",
+              t_min: 6,
+              t_soft: 45,
+              t_hard: 45,
+              shuffleOptions: false,
+              label_materi: "Pengetahuan Kuantitatif • Soal Dasar: Rata-Rata Bilangan",
+              answerHash: null,
+              placeholder: "Ketik angka jawabanmu di sini (misal: 10)",
+              stemHtml: `
+                <p>Tiga bilangan bulat terurut dari yang terkecil ke terbesar adalah $5$, $8$, dan $c$. Jika rata-rata ketiga bilangan tersebut adalah $9$, berapakah nilai $c$?</p>
+                <p class="text-sm text-slate-500 italic">(Tuliskan angkanya saja)</p>
+              `
+            }
+          }
+        ]
+      },
+
+      PBM: {
+        code: "PBM",
+        name: "Pemahaman Bacaan & Menulis",
+        slots: [
+          {
+            slot_id: "SIM-PBM-01",
+            inti: {
+              item_id: "SIM-PBM-01-INTI",
+              subtes: "PBM",
+              slot_id: "SIM-PBM-01",
+              lapis: "INTI",
+              format: "PGK_TABEL",
+              t_min: 15,
+              t_soft: 85,
+              t_hard: 115,
+              shuffleRows: true, // ACAK BARIS R1..R4 per perangkat
+              label_materi: "Pemahaman Bacaan & Menulis • Audit Kaidah EYD V",
+              answerHash: "v1:b37a:7193",
+              stemHtml: `
+                <div class="rounded-xl bg-slate-50 border border-slate-300 p-4 sm:p-5 text-slate-800 leading-relaxed shadow-inner">
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Teks Stimulus</p>
+                  <p>
+                    (1) Kementerian Pariwisata bekerja sama dengan pemerintah daerah untuk menata jalur pendakian di gunung Rinjani.
+                    (2) Para pendaki diwajibkan membawa kembali seluruh sampah plastik mereka, agar kelestarian ekosistem pegunungan tetap terjaga.
+                    (3) Selain perlengkapan keselamatan, setiap kelompok juga harus membawa surat keterangan sehat dari dokter.
+                    (4) Pengelola juga membangun pos pemantauan di setiap jalur antardesa untuk mempercepat layanan darurat.
+                  </p>
+                </div>
+                <p class="font-semibold text-slate-900">Tentukan apakah setiap pernyataan evaluasi kaidah EYD V berikut <strong>BENAR</strong> atau <strong>SALAH</strong>!</p>
+              `,
+              rows: [
+                { id: "R1", text: "Penulisan frasa <em>gunung Rinjani</em> pada kalimat (1) sudah tepat sesuai kaidah huruf kapital EYD V." },
+                { id: "R2", text: "Penggunaan tanda koma sebelum kata <em>agar</em> pada kalimat (2) sudah tepat untuk memisahkan induk kalimat dan anak kalimat." },
+                { id: "R3", text: "Penggunaan tanda koma setelah frasa <em>Selain perlengkapan keselamatan</em> pada kalimat (3) sudah tepat untuk memisahkan keterangan di awal kalimat." },
+                { id: "R4", text: "Penulisan kata <em>antardesa</em> secara serangkai pada kalimat (4) sudah tepat sesuai kaidah penulisan bentuk terikat EYD V." }
+              ]
+            },
+            down: {
+              item_id: "SIM-PBM-01-DOWN",
+              subtes: "PBM",
+              slot_id: "SIM-PBM-01",
+              lapis: "DOWN",
+              format: "ISIAN_KATA",
+              t_min: 6,
+              t_soft: 45,
+              t_hard: 45,
+              shuffleOptions: false,
+              label_materi: "Pemahaman Bacaan & Menulis • Soal Dasar: Kata Baku & Peluluhan Bunyi",
+              answerHash: null,
+              placeholder: "Ketik 1 kata baku dengan huruf kecil tanpa tanda baca",
+              stemHtml: `
+                <p>Perhatikan kalimat berikut:</p>
+                <blockquote class="rounded-xl bg-blue-50/70 border-l-4 border-blue-600 px-4 py-3 text-slate-800 italic">
+                  &ldquo;Perubahan pola curah hujan secara langsung <strong class="not-italic text-slate-950 underline decoration-blue-400">mempengaruhi</strong> jadwal tanam petani di wilayah pesisir.&rdquo;
+                </blockquote>
+                <p>Tuliskan bentuk <strong>kata baku</strong> sesuai KBBI untuk menggantikan kata bercetak tebal tersebut! <span class="text-sm text-slate-500 italic">(Tuliskan 1 kata saja dengan huruf kecil tanpa tanda baca)</span></p>
+              `
+            }
+          }
+        ]
+      }
+    };
+
+    /* ========================================================================
+       3. UTILITAS KRIPTOGRAFI (SHA-256 WEB CRYPTO + FALLBACK PURE-JS FIPS 180-4)
+          Berjalan 100% di HTTPS (GitHub Pages) maupun lokal file://
+       ======================================================================== */
+    function sha256PureJS(ascii) {
+      function rightRotate(value, amount) {
+        return (value >>> amount) | (value << (32 - amount));
+      }
+
+      const mathPow = Math.pow;
+      const maxWord = mathPow(2, 32);
+      const lengthProperty = "length";
+      let i, j;
+      let result = "";
+
+      const words = [];
+      const utf8 = unescape(encodeURIComponent(ascii));
+      const asciiBitLength = utf8[lengthProperty] * 8;
+
+      let hash = sha256PureJS.h = sha256PureJS.h || [];
+      const k = sha256PureJS.k = sha256PureJS.k || [];
+      let primeCounter = k[lengthProperty];
+
+      const isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (i = 0; i < 313; i += candidate) {
+            isComposite[i] = candidate;
+          }
+          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+
+      let padded = utf8 + "\x80";
+      while ((padded[lengthProperty] % 64) - 56) padded += "\x00";
+      for (i = 0; i < padded[lengthProperty]; i++) {
+        j = padded.charCodeAt(i);
+        words[i >> 2] |= j << ((3 - i) % 4) * 8;
+      }
+      words[words[lengthProperty]] = (asciiBitLength / maxWord) | 0;
+      words[words[lengthProperty]] = asciiBitLength;
+
+      const workingHash = hash.slice(0, 8);
+      for (j = 0; j < words[lengthProperty];) {
+        const w = words.slice(j, (j += 16));
+        const oldHash = workingHash.slice(0);
+
+        for (i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = workingHash[0], e = workingHash[4];
+          const temp1 =
+            workingHash[7] +
+            (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+            ((e & workingHash[5]) ^ (~e & workingHash[6])) +
+            k[i] +
+            (w[i] =
+              i < 16
+                ? w[i]
+                : (w[i - 16] +
+                    (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                    w[i - 7] +
+                    (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                  0);
+
+          const temp2 =
+            (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+            ((a & workingHash[1]) ^ (a & workingHash[2]) ^ (workingHash[1] & workingHash[2]));
+
+          workingHash.unshift((temp1 + temp2) | 0);
+          workingHash[4] = (workingHash[4] + temp1) | 0;
+          workingHash.pop();
+        }
+
+        for (i = 0; i < 8; i++) {
+          workingHash[i] = (workingHash[i] + oldHash[i]) | 0;
+        }
+      }
+
+      for (i = 0; i < 8; i++) {
+        for (j = 3; j + 1; j--) {
+          const b = (workingHash[i] >> (j * 8)) & 255;
+          result += (b < 16 ? "0" : "") + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    async function sha256Hex(str) {
+      try {
+        if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
+          const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+          return Array.from(new Uint8Array(buf))
+            .map(b => b.toString(16).padStart(2, "0"))
+            .join("");
+        }
+      } catch (err) {
+        // Fallback otomatis ke pure-JS saat dibuka lewat file:// atau non-secure context
+      }
+      return sha256PureJS(str);
+    }
+
+    // One-way digest ringan (v1) untuk prototipe tanpa kunci polos; mendukung pula 64-hex SHA-256 dari Code.gs
+    function computeCompactDigestV1(str) {
+      let h1 = 0;
+      let h2 = 0;
+      const n = str.length;
+      for (let i = 0; i < n; i++) {
+        const c = str.charCodeAt(i);
+        h1 = (h1 + c * (i + 1) * (i + 3)) % 65521;
+        h2 = (h2 + c * (n - i) * (i + 5)) % 65519;
+      }
+      return "v1:" + h1.toString(16).padStart(4, "0") + ":" + h2.toString(16).padStart(4, "0");
+    }
+
+    async function verifyAnswerHash(item, canonicalAnswer) {
+      if (!item || !item.answerHash || !canonicalAnswer) return false;
+      const payload = item.item_id + "::" + canonicalAnswer;
+      if (/^[0-9a-f]{64}$/.test(item.answerHash)) {
+        const digest = await sha256Hex(payload);
+        return digest === item.answerHash;
+      }
+      if (item.answerHash.startsWith("v1:")) {
+        return computeCompactDigestV1(payload) === item.answerHash;
+      }
+      return false;
+    }
+
+    /* ========================================================================
+       4. PENGACAKAN FISHER-YATES 4 TINGKAT & KANONISASI JAWABAN
+       ======================================================================== */
+    function fisherYatesShuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function generateStudentId() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let suffix = "";
+      for (let i = 0; i < 4; i++) {
+        suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return "SIM-2026-" + suffix;
+    }
+
+    function buildRandomizationPlan() {
+      // Tingkat 1: Acak urutan subtes
+      const subtestKeys = Object.keys(SUBTEST_BANK);
+      const subtestOrder = fisherYatesShuffle(subtestKeys);
+
+      // Tingkat 2, 3, 4: Acak slot, opsi (kecuali locked), dan baris tabel
+      const slotOrders = {};
+      const optionOrders = {};
+      const rowOrders = {};
+
+      subtestOrder.forEach(code => {
+        const slots = SUBTEST_BANK[code].slots;
+        const slotIds = slots.map(s => s.slot_id);
+        slotOrders[code] = fisherYatesShuffle(slotIds);
+
+        slots.forEach(slot => {
+          [slot.inti, slot.down].forEach(item => {
+            if (!item) return;
+            if (item.options && item.options.length > 0) {
+              const ids = item.options.map(o => o.id);
+              optionOrders[item.item_id] = item.shuffleOptions ? fisherYatesShuffle(ids) : ids;
+            }
+            if (item.rows && item.rows.length > 0) {
+              const rIds = item.rows.map(r => r.id);
+              rowOrders[item.item_id] = item.shuffleRows ? fisherYatesShuffle(rIds) : rIds;
+            }
+          });
+        });
+      });
+
+      return { subtestOrder, slotOrders, optionOrders, rowOrders };
+    }
+
+    function canonicalizeAnswer(item, rawInput) {
+      if (rawInput === null || rawInput === undefined) return "";
+      switch (item.format) {
+        case "PG_5":
+        case "PG_PQ_4":
+          return String(rawInput).trim();
+        case "PGK_TABEL": {
+          // Urutkan berdasarkan ID baris asli R1..R4 -> format "1S-2S-3B-4B"
+          const map = rawInput || {};
+          const orderedIds = item.rows
+            .map(r => r.id)
+            .slice()
+            .sort((a, b) => Number(a.replace(/\D/g, "")) - Number(b.replace(/\D/g, "")));
+          if (orderedIds.some(id => !map[id])) return "";
+          return orderedIds
+            .map(id => id.replace(/\D/g, "") + map[id])
+            .join("-");
+        }
+        case "ISIAN_ANGKA":
+          return String(rawInput).trim().replace(/\s+/g, "");
+        case "ISIAN_KATA":
+          return String(rawInput)
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, "");
+        default:
+          return String(rawInput).trim();
+      }
+    }
+
+    /* ========================================================================
+       5. STATE SESI & AUTOSAVE LOCALSTORAGE
+       ======================================================================== */
+    let session = null;
+    let currentInputDraft = null;
+
+    // Timer & Interval handles
+    let itemTimerInterval = null;
+    let autosaveInterval = null;
+    let transitionInterval = null;
+    let awayWatchInterval = null;
+
+    // Proctoring state
+    let isAway = false;
+    let awayStartTime = 0;
+    let isSubmittingItem = false;
+
+    function saveSessionLocal() {
+      if (!session) return;
+      try {
+        localStorage.setItem(SIM_CONFIG.STORAGE_KEY, JSON.stringify(session));
+      } catch (e) {
+        console.warn("Autosave localStorage gagal:", e);
+      }
+    }
+
+    function loadSessionLocal() {
+      try {
+        const raw = localStorage.getItem(SIM_CONFIG.STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getCurrentItem() {
+      if (!session || session.state !== "EXAM") return null;
+      const subCode = session.subtestOrder[session.subtestIdx];
+      const slotId = session.slotOrders[subCode][session.slotIdx];
+      const slot = SUBTEST_BANK[subCode].slots.find(s => s.slot_id === slotId);
+      return session.currentLapis === "INTI" ? slot.inti : slot.down;
+    }
+
+    /* ========================================================================
+       6. MANAJEMEN TAMPILAN (VIEWS) & MATHJAX RENDERER
+       ======================================================================== */
+    const ALL_VIEWS = [
+      "view-entry",
+      "view-transition",
+      "view-exam",
+      "view-submitting",
+      "view-completed",
+      "view-terminated"
+    ];
+
+    function showView(viewId) {
+      ALL_VIEWS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", id !== viewId);
+      });
+
+      const headerExam = document.getElementById("header-exam-status");
+      if (headerExam) {
+        headerExam.classList.toggle("hidden", viewId !== "view-exam");
+      }
+    }
+
+    function typesetMath(element) {
+      if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+        try {
+          if (typeof window.MathJax.typesetClear === "function") {
+            window.MathJax.typesetClear([element]);
+          }
+          window.MathJax.typesetPromise([element]).catch(() => {});
+        } catch (e) {
+          // Abaikan jika MathJax masih inisialisasi
+        }
+      }
+    }
+
+    function formatTimeMMSS(totalSeconds) {
+      const clamped = Math.max(0, Math.ceil(totalSeconds));
+      const m = Math.floor(clamped / 60);
+      const s = clamped % 60;
+      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    /* ========================================================================
+       7. ALUR MASUK PESERTA (ZERO-FRICTION ENTRY)
+       ======================================================================== */
+    document.getElementById("btn-start-test").addEventListener("click", startNewSession);
+
+    function startNewSession() {
+      const namaEl = document.getElementById("input-nama");
+      const nisEl = document.getElementById("input-nis");
+      const kelasEl = document.getElementById("input-kelas");
+      const errNama = document.getElementById("err-nama");
+      const errKelas = document.getElementById("err-kelas");
+
+      const nama = namaEl.value.trim();
+      const kelas = kelasEl.value.trim();
+      let valid = true;
+
+      if (nama.length < 3) {
+        errNama.textContent = "Nama lengkap wajib diisi minimal 3 karakter.";
+        errNama.classList.remove("hidden");
+        namaEl.classList.add("border-red-500");
+        valid = false;
+      } else {
+        errNama.classList.add("hidden");
+        namaEl.classList.remove("border-red-500");
+      }
+
+      if (!kelas) {
+        errKelas.textContent = "Silakan pilih asal kelas terlebih dahulu.";
+        errKelas.classList.remove("hidden");
+        kelasEl.classList.add("border-red-500");
+        valid = false;
+      } else {
+        errKelas.classList.add("hidden");
+        kelasEl.classList.remove("border-red-500");
+      }
+
+      if (!valid) return;
+
+      const studentId = nisEl.value.trim() || generateStudentId();
+      const plan = buildRandomizationPlan();
+
+      session = {
+        student_id: studentId,
+        nama_siswa: nama,
+        asal_kelas: kelas,
+        subtestOrder: plan.subtestOrder,
+        slotOrders: plan.slotOrders,
+        optionOrders: plan.optionOrders,
+        rowOrders: plan.rowOrders,
+        state: "EXAM", // ENTRY | EXAM | TRANSITION | COMPLETED | TERMINATED
+        subtestIdx: 0,
+        slotIdx: 0,
+        currentLapis: "INTI",
+        itemElapsedSec: 0,
+        itemRemainingSec: null,
+        transitionRemainingSec: SIM_CONFIG.TRANSITION_SECONDS,
+        sessionStartTs: Date.now(),
+        sessionEndTs: null,
+        tab_major_violations: 0,
+        tab_minor_count: 0,
+        tab_total_seconds: 0,
+        status_sesi_web: "IN_PROGRESS",
+        serverSynced: false,
+        logs: []
+      };
+
+      // Graceful Fullscreen API
+      try {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+
+      saveSessionLocal();
+      startAutosaveLoop();
+      enterCurrentItem(false);
+    }
+
+    /* ========================================================================
+       8. RENDER & INTERAKSI SOAL (SEMUA FORMAT + SOFT LOCK + ANTI-TEBAK)
+       ======================================================================== */
+    function enterCurrentItem(isResume) {
+      stopAllTimers();
+      isSubmittingItem = false;
+
+      const item = getCurrentItem();
+      if (!item) {
+        finalizeSession("COMPLETED");
+        return;
+      }
+
+      session.state = "EXAM";
+      if (!isResume || session.itemRemainingSec === null) {
+        session.itemElapsedSec = 0;
+        session.itemRemainingSec = item.t_hard;
+      }
+      currentInputDraft = item.format === "PGK_TABEL" ? {} : "";
+
+      const subObj = SUBTEST_BANK[item.subtes];
+      const totalSubtests = session.subtestOrder.length;
+      const totalSlotsInSubtest = session.slotOrders[item.subtes].length;
+      const tierLabel = item.lapis === "INTI" ? "Soal Inti" : "Soal Dasar (Verifikasi)";
+
+      // Update Header Kanan & Bar Info
+      document.getElementById("header-subtest-badge").textContent = subObj.name;
+      document.getElementById("header-tier-label").textContent = tierLabel;
+      document.getElementById("exam-subtest-pill").textContent = subObj.name;
+      document.getElementById("exam-tier-pill").textContent = tierLabel;
+      document.getElementById("exam-tier-pill").className =
+        item.lapis === "INTI"
+          ? "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200"
+          : "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-300";
+
+      document.getElementById("exam-progress-text").textContent =
+        `Subtes ${session.subtestIdx + 1}/${totalSubtests} • Soal ${session.slotIdx + 1}/${totalSlotsInSubtest}`;
+      document.getElementById("exam-student-tag").textContent = session.nama_siswa;
+      document.getElementById("exam-topic-label").textContent = item.label_materi;
+
+      const formatLabels = {
+        PG_5: "Pilihan Ganda",
+        PG_PQ_4: "Perbandingan Kuantitas (P vs Q)",
+        PGK_TABEL: "Pilihan Ganda Kompleks (Benar / Salah)",
+        ISIAN_ANGKA: "Isian Singkat (Angka)",
+        ISIAN_KATA: "Isian Singkat (1 Kata)"
+      };
+      document.getElementById("exam-format-badge").textContent = formatLabels[item.format] || "Soal";
+
+      // Render Naskah Soal
+      const stemEl = document.getElementById("question-stem");
+      stemEl.innerHTML = item.stemHtml;
+
+      // Render Area Input Jawaban sesuai Format
+      renderInputArea(item);
+
+      // Tampilkan / Sembunyikan Tombol "Belum Paham" (HANYA di Lapis INTI)
+      const bpWrapper = document.getElementById("belum-paham-wrapper");
+      bpWrapper.classList.toggle("hidden", item.lapis !== "INTI");
+
+      showView("view-exam");
+      typesetMath(document.getElementById("exam-question-card"));
+
+      // Mulai Timer Per Butir Soal
+      updateTimerDisplay(session.itemRemainingSec);
+      updateActionButtons();
+      saveSessionLocal();
+
+      let lastTick = Date.now();
+      itemTimerInterval = setInterval(() => {
+        if (session.state !== "EXAM" || isSubmittingItem) return;
+        const now = Date.now();
+        const dt = (now - lastTick) / 1000;
+        lastTick = now;
+
+        session.itemElapsedSec = Math.min(item.t_hard, session.itemElapsedSec + dt);
+        session.itemRemainingSec = Math.max(0, item.t_hard - session.itemElapsedSec);
+
+        updateTimerDisplay(session.itemRemainingSec);
+        updateActionButtons();
+
+        if (session.itemRemainingSec <= 0) {
+          clearInterval(itemTimerInterval);
+          itemTimerInterval = null;
+          handleItemSubmission("TIMEOUT");
+        }
+      }, 200);
+    }
+
+    function renderInputArea(item) {
+      const container = document.getElementById("question-input-area");
+      container.innerHTML = "";
+
+      if (item.format === "PG_5" || item.format === "PG_PQ_4") {
+        const order = session.optionOrders[item.item_id] || item.options.map(o => o.id);
+        const displayLetters = ["A", "B", "C", "D", "E"];
+
+        order.forEach((optId, idx) => {
+          const opt = item.options.find(o => o.id === optId);
+          if (!opt) return;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.optId = opt.id;
+          btn.className =
+            "opt-card w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/40 transition flex items-start gap-3.5 group";
+          btn.innerHTML = `
+            <span class="opt-letter flex-shrink-0 w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center border border-slate-200 group-hover:border-blue-300 transition">
+              ${displayLetters[idx]}
+            </span>
+            <span class="text-slate-800 text-sm sm:text-base leading-relaxed pt-0.5">${opt.text}</span>
+          `;
+
+          btn.addEventListener("click", () => {
+            currentInputDraft = opt.id;
+            container.querySelectorAll(".opt-card").forEach(el => {
+              const selected = el.dataset.optId === opt.id;
+              el.className = selected
+                ? "opt-card w-full text-left p-4 rounded-xl border-2 border-blue-600 bg-blue-50 ring-2 ring-blue-100 transition flex items-start gap-3.5"
+                : "opt-card w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/40 transition flex items-start gap-3.5 group";
+              const badge = el.querySelector(".opt-letter");
+              badge.className = selected
+                ? "opt-letter flex-shrink-0 w-7 h-7 rounded-lg bg-blue-700 text-white font-bold text-sm flex items-center justify-center border border-blue-700 transition"
+                : "opt-letter flex-shrink-0 w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center border border-slate-200 group-hover:border-blue-300 transition";
+            });
+            updateActionButtons();
+          });
+
+          container.appendChild(btn);
+        });
+      } else if (item.format === "PGK_TABEL") {
+        const order = session.rowOrders[item.item_id] || item.rows.map(r => r.id);
+        const tableWrap = document.createElement("div");
+        tableWrap.className = "overflow-x-auto rounded-xl border border-slate-300 shadow-sm";
+
+        let rowsHtml = "";
+        order.forEach((rowId, idx) => {
+          const row = item.rows.find(r => r.id === rowId);
+          if (!row) return;
+          rowsHtml += `
+            <tr class="border-t border-slate-200 ${idx % 2 === 0 ? "bg-white" : "bg-slate-50/50"}">
+              <td class="py-3.5 px-4 text-sm sm:text-[0.95rem] text-slate-800 leading-relaxed">
+                <span class="font-bold text-slate-400 mr-1.5">${idx + 1}.</span>${row.text}
+              </td>
+              <td class="py-3.5 px-3 text-center align-middle w-24 border-l border-slate-200">
+                <label class="inline-flex items-center justify-center w-full py-2 px-2 rounded-lg cursor-pointer border border-transparent hover:bg-blue-50 transition pgk-cell" data-row="${row.id}" data-val="B">
+                  <input type="radio" name="pgk_${row.id}" value="B" class="w-4 h-4 text-blue-700 accent-blue-700 cursor-pointer" />
+                  <span class="ml-1.5 text-xs sm:text-sm font-semibold text-slate-700">Benar</span>
+                </label>
+              </td>
+              <td class="py-3.5 px-3 text-center align-middle w-24 border-l border-slate-200">
+                <label class="inline-flex items-center justify-center w-full py-2 px-2 rounded-lg cursor-pointer border border-transparent hover:bg-blue-50 transition pgk-cell" data-row="${row.id}" data-val="S">
+                  <input type="radio" name="pgk_${row.id}" value="S" class="w-4 h-4 text-blue-700 accent-blue-700 cursor-pointer" />
+                  <span class="ml-1.5 text-xs sm:text-sm font-semibold text-slate-700">Salah</span>
+                </label>
+              </td>
+            </tr>
+          `;
+        });
+
+        tableWrap.innerHTML = `
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="bg-blue-50 text-blue-900 text-xs sm:text-sm font-bold uppercase tracking-wide">
+                <th class="py-3 px-4 text-left">Pernyataan Evaluasi</th>
+                <th class="py-3 px-3 text-center border-l border-slate-200 w-24">Benar</th>
+                <th class="py-3 px-3 text-center border-l border-slate-200 w-24">Salah</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+
+        tableWrap.querySelectorAll('input[type="radio"]').forEach(radio => {
+          radio.addEventListener("change", e => {
+            const rowId = e.target.name.replace("pgk_", "");
+            currentInputDraft[rowId] = e.target.value;
+
+            tableWrap.querySelectorAll(`.pgk-cell[data-row="${rowId}"]`).forEach(lbl => {
+              const isChosen = lbl.dataset.val === e.target.value;
+              lbl.classList.toggle("bg-blue-100", isChosen);
+              lbl.classList.toggle("border-blue-400", isChosen);
+            });
+            updateActionButtons();
+          });
+        });
+
+        container.appendChild(tableWrap);
+      } else if (item.format === "ISIAN_ANGKA" || item.format === "ISIAN_KATA") {
+        const isNumber = item.format === "ISIAN_ANGKA";
+        const wrap = document.createElement("div");
+        wrap.className = "max-w-md pt-1";
+        wrap.innerHTML = `
+          <label for="short-answer-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+            ${isNumber ? "Jawaban Angka" : "Jawaban 1 Kata Baku"}
+          </label>
+          <input
+            id="short-answer-input"
+            type="text"
+            inputmode="${isNumber ? "numeric" : "text"}"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="${item.placeholder || "Ketik jawabanmu di sini..."}"
+            class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-300 bg-white text-lg font-bold text-slate-900 placeholder-slate-400 placeholder:font-normal placeholder:text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition"
+          />
+        `;
+
+        const inputEl = wrap.querySelector("#short-answer-input");
+        inputEl.addEventListener("input", e => {
+          if (isNumber) {
+            // Izinkan hanya digit dan tanda minus opsional
+            e.target.value = e.target.value.replace(/[^0-9-]/g, "");
+          }
+          currentInputDraft = e.target.value;
+          updateActionButtons();
+        });
+
+        // Cegah Enter mengirim sebelum Soft Lock selesai
+        inputEl.addEventListener("keydown", e => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const submitBtn = document.getElementById("btn-submit-item");
+            if (!submitBtn.disabled) submitBtn.click();
+          }
+        });
+
+        container.appendChild(wrap);
+      }
+    }
+
+    function isInputComplete(item) {
+      if (!item) return false;
+      if (item.format === "PG_5" || item.format === "PG_PQ_4") {
+        return Boolean(currentInputDraft);
+      }
+      if (item.format === "PGK_TABEL") {
+        const map = currentInputDraft || {};
+        return item.rows.every(r => map[r.id] === "B" || map[r.id] === "S");
+      }
+      if (item.format === "ISIAN_ANGKA" || item.format === "ISIAN_KATA") {
+        return canonicalizeAnswer(item, currentInputDraft).length > 0;
+      }
+      return false;
+    }
+
+    function updateTimerDisplay(remSec) {
+      const display = document.getElementById("timer-display");
+      const pill = document.getElementById("timer-pill");
+      display.textContent = formatTimeMMSS(remSec);
+
+      pill.classList.remove(
+        "bg-blue-50", "border-blue-200", "text-blue-700",
+        "bg-amber-50", "border-amber-400", "text-amber-800",
+        "timer-critical"
+      );
+
+      if (remSec <= 10) {
+        pill.classList.add("timer-critical");
+      } else if (remSec <= 25) {
+        pill.classList.add("bg-amber-50", "border-amber-400", "text-amber-800");
+      } else {
+        pill.classList.add("bg-blue-50", "border-blue-200", "text-blue-700");
+      }
+    }
+
+    function updateActionButtons() {
+      const item = getCurrentItem();
+      if (!item) return;
+
+      const elapsed = session.itemElapsedSec;
+      const softLeft = Math.ceil(SIM_CONFIG.SOFT_LOCK_SECONDS - elapsed);
+      const softBadge = document.getElementById("soft-lock-badge");
+      const submitBtn = document.getElementById("btn-submit-item");
+
+      if (softLeft > 0) {
+        softBadge.textContent = `Cermati soal (${softLeft} dtk)`;
+        softBadge.classList.remove("hidden");
+        submitBtn.disabled = true;
+      } else {
+        softBadge.classList.add("hidden");
+        submitBtn.disabled = !isInputComplete(item);
+      }
+
+      // Tombol "Belum Paham — Coba Soal Dasar" (Hanya di INTI, aktif setelah 3 detik)
+      if (item.lapis === "INTI") {
+        const bpBtn = document.getElementById("btn-belum-paham");
+        const bpText = document.getElementById("btn-belum-paham-text");
+        const bpLeft = Math.ceil(SIM_CONFIG.BELUM_PAHAM_UNLOCK_SEC - elapsed);
+        if (bpLeft > 0) {
+          bpBtn.disabled = true;
+          bpText.textContent = `Belum Paham — Coba Soal Dasar (${bpLeft} dtk)`;
+        } else {
+          bpBtn.disabled = false;
+          bpText.textContent = "Belum Paham — Coba Soal Dasar";
+        }
+      }
+    }
+
+    document.getElementById("btn-submit-item").addEventListener("click", () => {
+      handleItemSubmission("ANSWERED");
+    });
+
+    document.getElementById("btn-belum-paham").addEventListener("click", () => {
+      handleItemSubmission("BELUM_PAHAM");
+    });
+
+    /* ========================================================================
+       9. MESIN PERCABANGAN ADAPTIF 2 LAPIS
+       ======================================================================== */
+    async function handleItemSubmission(statusRespon) {
+      if (isSubmittingItem || !session || session.state !== "EXAM") return;
+      isSubmittingItem = true;
+      stopItemTimer();
+
+      const item = getCurrentItem();
+      if (!item) return;
+
+      let waktuAktual = Math.round(session.itemElapsedSec * 10) / 10;
+      if (statusRespon === "TIMEOUT") {
+        waktuAktual = item.t_hard;
+      } else {
+        waktuAktual = Math.min(item.t_hard, Math.max(0.1, waktuAktual));
+      }
+
+      const jawabanKanonik =
+        statusRespon === "ANSWERED" ? canonicalizeAnswer(item, currentInputDraft) : "";
+
+      const flagRapidGuess =
+        statusRespon === "ANSWERED" && waktuAktual < item.t_min ? 1 : 0;
+
+      // Simpan log respons butir
+      session.logs.push({
+        subtes: item.subtes,
+        slot_id: item.slot_id,
+        lapis: item.lapis,
+        status_respon: statusRespon,
+        jawaban_siswa: jawabanKanonik,
+        waktu_aktual_sec: waktuAktual,
+        flag_rapid_guess: flagRapidGuess
+      });
+
+      // Reset counter timer untuk soal berikutnya
+      session.itemElapsedSec = 0;
+      session.itemRemainingSec = null;
+
+      // Tentukan percabangan adaptif
+      if (item.lapis === "INTI") {
+        let isMatch = false;
+        if (statusRespon === "ANSWERED") {
+          isMatch = await verifyAnswerHash(item, jawabanKanonik);
+        }
+
+        // TUNTAS hanya jika ANSWERED + hash cocok + tidak Rapid Guess
+        const isTuntas = statusRespon === "ANSWERED" && isMatch && flagRapidGuess === 0;
+
+        if (!isTuntas) {
+          // TURUN KE LAPIS 2 (DOWN) pada slot yang sama
+          session.currentLapis = "DOWN";
+          saveSessionLocal();
+          enterCurrentItem(false);
+          return;
+        }
+      }
+
+      // Lanjut ke slot berikutnya atau subtes berikutnya
+      advanceToNextSlotOrSubtest();
+    }
+
+    function advanceToNextSlotOrSubtest() {
+      const currentSubCode = session.subtestOrder[session.subtestIdx];
+      const slotsInSubtest = session.slotOrders[currentSubCode];
+
+      // Cek masih ada slot lain dalam subtes yang sama (mendukung ekspansi 35 slot)
+      if (session.slotIdx + 1 < slotsInSubtest.length) {
+        session.slotIdx += 1;
+        session.currentLapis = "INTI";
+        saveSessionLocal();
+        enterCurrentItem(false);
+        return;
+      }
+
+      // Cek masih ada subtes berikutnya -> Layar Jeda Transisi 15 Detik
+      if (session.subtestIdx + 1 < session.subtestOrder.length) {
+        const completedSubName = SUBTEST_BANK[currentSubCode].name;
+        session.subtestIdx += 1;
+        session.slotIdx = 0;
+        session.currentLapis = "INTI";
+        session.state = "TRANSITION";
+        session.transitionRemainingSec = SIM_CONFIG.TRANSITION_SECONDS;
+        saveSessionLocal();
+        enterTransitionView(completedSubName);
+        return;
+      }
+
+      // Seluruh 3 subtes selesai -> Finalisasi & Embargo
+      finalizeSession("COMPLETED");
+    }
+
+    /* ========================================================================
+       10. LAYAR JEDA TRANSISI ANTAR-SUBTES (SENSOR TAB NONAKTIF)
+       ======================================================================== */
+    function enterTransitionView(completedSubName) {
+      stopAllTimers();
+      clearAwayState(); // Pastikan sensor tab dijeda bersih selama transisi
+
+      const nextSubCode = session.subtestOrder[session.subtestIdx];
+      const nextSubObj = SUBTEST_BANK[nextSubCode];
+
+      document.getElementById("transition-completed-label").textContent =
+        completedSubName ? `${completedSubName} Selesai` : "Subtes Sebelumnya Selesai";
+      document.getElementById("transition-next-subtest").textContent = nextSubObj.name;
+      document.getElementById("transition-subtest-progress").textContent =
+        `Subtes ${session.subtestIdx + 1} dari ${session.subtestOrder.length}`;
+      document.getElementById("transition-countdown").textContent =
+        Math.ceil(session.transitionRemainingSec);
+
+      showView("view-transition");
+
+      transitionInterval = setInterval(() => {
+        if (!session || session.state !== "TRANSITION") {
+          clearInterval(transitionInterval);
+          return;
+        }
+        session.transitionRemainingSec -= 1;
+        document.getElementById("transition-countdown").textContent =
+          Math.max(0, Math.ceil(session.transitionRemainingSec));
+        saveSessionLocal();
+
+        if (session.transitionRemainingSec <= 0) {
+          clearInterval(transitionInterval);
+          transitionInterval = null;
+          enterCurrentItem(false);
+        }
+      }, 1000);
+    }
+
+    document.getElementById("btn-skip-transition").addEventListener("click", () => {
+      if (session && session.state === "TRANSITION") {
+        clearInterval(transitionInterval);
+        transitionInterval = null;
+        enterCurrentItem(false);
+      }
+    });
+
+    /* ========================================================================
+       11. PENGAWASAN FOKUS LAYAR PROGRESIF + FILTER DURASI (AUTO-TERMINATE)
+       ======================================================================== */
+    function startAwayTracking() {
+      if (!session || session.state !== "EXAM") return;
+      if (isAway) return; // Cegah hitungan ganda saat blur & visibilitychange bersamaan
+
+      isAway = true;
+      awayStartTime = Date.now();
+
+      const card = document.getElementById("exam-question-card");
+      if (card) card.classList.add("exam-privacy-blur");
+
+      // Cek tiap 1 detik saat pengguna sedang di luar layar -> Auto-Terminate jika >= 30 dtk
+      awayWatchInterval = setInterval(() => {
+        if (!isAway || !session || session.state !== "EXAM") {
+          clearInterval(awayWatchInterval);
+          awayWatchInterval = null;
+          return;
+        }
+        const liveAwaySec = (Date.now() - awayStartTime) / 1000;
+        if (session.tab_total_seconds + liveAwaySec >= 30.0) {
+          session.tab_total_seconds =
+            Math.round((session.tab_total_seconds + liveAwaySec) * 10) / 10;
+          clearAwayState();
+          triggerAutoTerminate();
+        }
+      }, 1000);
+    }
+
+    function handleReturnToExam() {
+      if (!isAway) return;
+      if (!session || session.state !== "EXAM") {
+        clearAwayState();
+        return;
+      }
+
+      const deltaSec = (Date.now() - awayStartTime) / 1000;
+      clearAwayState();
+
+      let triggeredMajor = false;
+
+      if (deltaSec < 2.0) {
+        // Grace period: gangguan ringan < 2 detik -> 3x konversi jadi +1 pelanggaran berarti
+        session.tab_minor_count = (session.tab_minor_count || 0) + 1;
+        if (session.tab_minor_count % 3 === 0) {
+          session.tab_major_violations += 1;
+          triggeredMajor = true;
+        }
+      } else if (deltaSec < 3.0) {
+        // 2.0 <= delta < 3.0: tetap akumulasi durasi ke tab_total_seconds
+        session.tab_total_seconds =
+          Math.round((session.tab_total_seconds + deltaSec) * 10) / 10;
+      } else {
+        // >= 3.0 detik: langsung +1 pelanggaran berarti + akumulasi durasi
+        session.tab_total_seconds =
+          Math.round((session.tab_total_seconds + deltaSec) * 10) / 10;
+        session.tab_major_violations += 1;
+        triggeredMajor = true;
+      }
+
+      saveSessionLocal();
+
+      // Cek batas Auto-Terminate: pelanggaran berarti ke-3 ATAU akumulasi >= 30 detik
+      if (session.tab_major_violations >= 3 || session.tab_total_seconds >= 30.0) {
+        triggerAutoTerminate();
+        return;
+      }
+
+      // Tampilkan modal peringatan progresif untuk Pelanggaran Berarti ke-1 dan ke-2
+      if (triggeredMajor) {
+        showViolationModal(session.tab_major_violations, deltaSec);
+      }
+    }
+
+    function clearAwayState() {
+      isAway = false;
+      awayStartTime = 0;
+      if (awayWatchInterval) {
+        clearInterval(awayWatchInterval);
+        awayWatchInterval = null;
+      }
+      const card = document.getElementById("exam-question-card");
+      if (card) card.classList.remove("exam-privacy-blur");
+    }
+
+    function showViolationModal(majorCount, deltaSec) {
+      const modal = document.getElementById("modal-violation");
+      const card = document.getElementById("modal-violation-card");
+      const icon = document.getElementById("modal-violation-icon");
+      const title = document.getElementById("modal-violation-title");
+      const body = document.getElementById("modal-violation-body");
+      const meta = document.getElementById("modal-violation-meta");
+      const btn = document.getElementById("btn-close-violation");
+
+      const durText = deltaSec < 2.0
+        ? "berulang (3 kali gangguan fokus ringan)"
+        : `selama ${deltaSec.toFixed(1)} detik`;
+
+      if (majorCount === 1) {
+        card.className = "bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border-t-8 border-amber-400";
+        icon.className = "w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0";
+        title.textContent = "Peringatan 1/3";
+        body.textContent = `Peringatan 1/3: Kamu terdeteksi meninggalkan halaman tes ${durText}. Tetaplah fokus di halaman tes agar hasil pemetaanmu valid.`;
+        btn.className = "mt-6 w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow transition";
+      } else {
+        card.className = "bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border-t-8 border-orange-600";
+        icon.className = "w-11 h-11 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center flex-shrink-0";
+        title.textContent = "Peringatan Terakhir (2/3)";
+        body.textContent = "Peringatan Terakhir (2/3): Pelanggaran berikutnya atau akumulasi keluar layar >= 30 detik akan menghentikan sesimu secara otomatis!";
+        btn.className = "mt-6 w-full py-3 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow transition";
+      }
+
+      meta.textContent = `Pelanggaran berarti: ${majorCount}/3 • Akumulasi keluar layar: ${session.tab_total_seconds.toFixed(1)} / 30.0 detik`;
+      modal.classList.remove("hidden");
+    }
+
+    document.getElementById("btn-close-violation").addEventListener("click", () => {
+      document.getElementById("modal-violation").classList.add("hidden");
+    });
+
+    function triggerAutoTerminate() {
+      document.getElementById("modal-violation").classList.add("hidden");
+      finalizeSession("TERMINATED_VIOLATION");
+    }
+
+    // Pasang Event Listener Fokus Layar Terpadu
+    document.addEventListener("visibilitychange", () => {
+      if (!session || session.state !== "EXAM") return;
+      if (document.hidden) {
+        startAwayTracking();
+      } else {
+        handleReturnToExam();
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      if (!session || session.state !== "EXAM") return;
+      startAwayTracking();
+    });
+
+    window.addEventListener("focus", () => {
+      if (!session || session.state !== "EXAM") return;
+      if (!document.hidden) {
+        handleReturnToExam();
+      }
+    });
+
+    // Pencegahan klik kanan saat mode EXAM
+    document.addEventListener("contextmenu", e => {
+      if (session && session.state === "EXAM") e.preventDefault();
+    });
+
+    /* ========================================================================
+       12. FINALISASI SESI & PENGIRIMAN BATCH JSON KE GOOGLE APPS SCRIPT
+       ======================================================================== */
+    function buildBatchPayload() {
+      const endTs = session.sessionEndTs || Date.now();
+      const totalDurationSec = Math.max(1, Math.round((endTs - session.sessionStartTs) / 1000));
+      return {
+        student_id: session.student_id,
+        nama_siswa: session.nama_siswa,
+        asal_kelas: session.asal_kelas,
+        urutan_subtes: session.subtestOrder.join(" -> "),
+        tab_major_violations: session.tab_major_violations,
+        tab_total_seconds: Math.round(session.tab_total_seconds * 10) / 10,
+        status_sesi_web: session.status_sesi_web,
+        total_duration_sec: totalDurationSec,
+        logs: session.logs
+      };
+    }
+
+    async function finalizeSession(finalStatus) {
+      stopAllTimers();
+      clearAwayState();
+
+      session.status_sesi_web = finalStatus;
+      session.state = finalStatus === "COMPLETED" ? "COMPLETED" : "TERMINATED";
+      session.sessionEndTs = session.sessionEndTs || Date.now();
+      saveSessionLocal();
+
+      // Keluar dari fullscreen secara halus
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+
+      showView("view-submitting");
+      const syncResult = await sendBatchToGAS(buildBatchPayload());
+      session.serverSynced = syncResult.ok;
+      saveSessionLocal();
+
+      if (finalStatus === "COMPLETED") {
+        renderCompletedScreen(syncResult);
+      } else {
+        renderTerminatedScreen(syncResult);
+      }
+    }
+
+    async function sendBatchToGAS(payload) {
+      const url = (SIM_CONFIG.GOOGLE_SCRIPT_WEB_APP_URL || "").trim();
+
+      // Mode Demo Offline (URL Web App belum diisi)
+      if (!url || url === "PASTE_URL_WEB_APP_GAS_DI_SINI") {
+        return {
+          ok: true,
+          demoLocal: true,
+          message: "Mode Demo Lokal (URL Web App GAS belum ditautkan)"
+        };
+      }
+
+      try {
+        // Protokol Anti-CORS: Content-Type text/plain;charset=utf-8
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+
+        const data = await response.json().catch(() => ({ status: "saved" }));
+        return {
+          ok: true,
+          demoLocal: false,
+          message: data && data.status === "saved" ? "Tersimpan di Server" : "Terkirim ke Server"
+        };
+      } catch (err) {
+        console.error("Gagal kirim ke GAS:", err);
+        return {
+          ok: false,
+          demoLocal: false,
+          message: "Tersimpan lokal (gangguan jaringan — silakan klik kirim ulang)"
+        };
+      }
+    }
+
+    function renderCompletedScreen(syncResult) {
+      document.getElementById("completed-message").textContent =
+        `Terima kasih, ${session.nama_siswa}. Seluruh responsmu telah direkam secara otomatis. Hasil pemetaan kemampuan dan penempatan kelas akan diinformasikan setelah evaluasi oleh Tim Akademik.`;
+      document.getElementById("completed-student-id").textContent = session.student_id;
+
+      const syncBadge = document.getElementById("completed-sync-badge");
+      const retryWrap = document.getElementById("retry-sync-wrapper");
+
+      if (syncResult && !syncResult.ok) {
+        syncBadge.textContent = syncResult.message;
+        syncBadge.className = "font-bold text-amber-700";
+        retryWrap.classList.remove("hidden");
+      } else {
+        syncBadge.textContent = (syncResult && syncResult.message) || "Tersimpan di Server";
+        syncBadge.className = "font-bold text-emerald-700";
+        retryWrap.classList.add("hidden");
+      }
+
+      document
+        .getElementById("demo-reset-completed-wrap")
+        .classList.toggle("hidden", !SIM_CONFIG.ENABLE_DEMO_RESET);
+
+      showView("view-completed");
+    }
+
+    function renderTerminatedScreen(syncResult) {
+      document.getElementById("term-student-info").textContent =
+        `${session.nama_siswa} (${session.student_id})`;
+      document.getElementById("term-major-count").textContent =
+        `${session.tab_major_violations} kali`;
+      document.getElementById("term-total-sec").textContent =
+        `${session.tab_total_seconds.toFixed(1)} detik`;
+
+      const badge = document.getElementById("term-sync-badge");
+      const retryWrap = document.getElementById("term-retry-wrapper");
+
+      if (syncResult && !syncResult.ok) {
+        badge.textContent = "Tertunda (gangguan jaringan)";
+        retryWrap.classList.remove("hidden");
+      } else {
+        badge.textContent = (syncResult && syncResult.message) || "Terkirim ke Server";
+        retryWrap.classList.add("hidden");
+      }
+
+      document
+        .getElementById("demo-reset-terminated-wrap")
+        .classList.toggle("hidden", !SIM_CONFIG.ENABLE_DEMO_RESET);
+
+      showView("view-terminated");
+    }
+
+    async function retrySyncNow() {
+      if (!session) return;
+      showView("view-submitting");
+      const res = await sendBatchToGAS(buildBatchPayload());
+      session.serverSynced = res.ok;
+      saveSessionLocal();
+      if (session.state === "COMPLETED") {
+        renderCompletedScreen(res);
+      } else {
+        renderTerminatedScreen(res);
+      }
+    }
+
+    document.getElementById("btn-retry-sync").addEventListener("click", retrySyncNow);
+    document.getElementById("btn-term-retry").addEventListener("click", retrySyncNow);
+
+    /* ========================================================================
+       13. RESET SESI DEMO (KHUSUS PENGUJI) & PEMBERSIHAN TIMER
+       ======================================================================== */
+    function openResetConfirmModal() {
+      if (!SIM_CONFIG.ENABLE_DEMO_RESET) return;
+      document.getElementById("modal-reset-confirm").classList.remove("hidden");
+    }
+
+    function closeResetConfirmModal() {
+      document.getElementById("modal-reset-confirm").classList.add("hidden");
+    }
+
+    function executeDemoReset() {
+      closeResetConfirmModal();
+      stopAllTimers();
+      clearAwayState();
+      try {
+        localStorage.removeItem(SIM_CONFIG.STORAGE_KEY);
+      } catch (e) {}
+      session = null;
+      currentInputDraft = null;
+      document.getElementById("input-nama").value = "";
+      document.getElementById("input-nis").value = "";
+      document.getElementById("input-kelas").value = "";
+      showView("view-entry");
+    }
+
+    function stopItemTimer() {
+      if (itemTimerInterval) {
+        clearInterval(itemTimerInterval);
+        itemTimerInterval = null;
+      }
+    }
+
+    function stopAllTimers() {
+      stopItemTimer();
+      if (transitionInterval) {
+        clearInterval(transitionInterval);
+        transitionInterval = null;
+      }
+      if (autosaveInterval) {
+        clearInterval(autosaveInterval);
+        autosaveInterval = null;
+      }
+    }
+
+    function startAutosaveLoop() {
+      if (autosaveInterval) clearInterval(autosaveInterval);
+      autosaveInterval = setInterval(() => {
+        if (session && (session.state === "EXAM" || session.state === "TRANSITION")) {
+          saveSessionLocal();
+        }
+      }, 2000);
+    }
+
+    /* ========================================================================
+       14. DIRECT RESUME SAAT HALAMAN DIBUKA / TER-REFRESH
+       ======================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      const saved = loadSessionLocal();
+      if (!saved) {
+        showView("view-entry");
+        return;
+      }
+
+      session = saved;
+
+      if (session.state === "COMPLETED") {
+        renderCompletedScreen({
+          ok: session.serverSynced,
+          message: session.serverSynced
+            ? "Tersimpan"
+            : "Belum tersinkronisasi ke server"
+        });
+      } else if (session.state === "TERMINATED") {
+        renderTerminatedScreen({
+          ok: session.serverSynced,
+          message: session.serverSynced
+            ? "Terkirim"
+            : "Belum tersinkronisasi ke server"
+        });
+      } else if (session.state === "TRANSITION") {
+        startAutosaveLoop();
+        const prevIdx = Math.max(0, session.subtestIdx - 1);
+        const prevCode = session.subtestOrder[prevIdx];
+        enterTransitionView(SUBTEST_BANK[prevCode] ? SUBTEST_BANK[prevCode].name : "");
+      } else if (session.state === "EXAM") {
+        startAutosaveLoop();
+        enterCurrentItem(true);
+      } else {
+        showView("view-entry");
+      }
+    });
+  </script>
+</body>
+</html>
