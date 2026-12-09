@@ -8,7 +8,7 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Konfigurasi MathJax 3 (Delimiter $...$ dan $$...$$ + Auto-Render saat siap) -->
+  <!-- Konfigurasi MathJax 3 (Delimiter $...$ dan $$...$$ + Auto-Render saat siap + CDNJS Fallback) -->
   <script>
     window.__mathJaxReady = false;
     window.MathJax = {
@@ -174,8 +174,78 @@
        ====================================================================== -->
   <main class="flex-grow flex items-center justify-center px-4 sm:px-6 py-6 sm:py-8">
 
-    <!-- 1. HALAMAN AWAL (ZERO-FRICTION ENTRY) -->
-    <section id="view-entry" class="w-full max-w-3xl fade-in">
+    <!-- 0A. LAYAR LOADING PEMERIKSAAN GERBANG SERVER (check_gate) -->
+    <section id="view-gate-loading" class="w-full max-w-md fade-in">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-10 text-center">
+        <div class="w-14 h-14 border-4 border-blue-100 border-t-blue-700 rounded-full animate-spin mx-auto mb-5"></div>
+        <h2 class="text-lg font-bold text-slate-800">Memeriksa status sesi Placement Test...</h2>
+        <p class="mt-1.5 text-sm text-slate-500">
+          Menghubungkan ke server jadwal Brain Academy Bogor Permata.
+        </p>
+      </div>
+    </section>
+
+    <!-- 0B. LAYAR GERBANG DITUTUP RESMI (gate_open === false) -->
+    <section id="view-gate-closed" class="hidden w-full max-w-lg fade-in">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+        <div class="bg-gradient-to-br from-slate-800 via-slate-900 to-blue-950 px-6 py-6 text-center text-white">
+          <p class="text-[11px] font-bold uppercase tracking-widest text-amber-300">Road to SNBT 2027</p>
+          <h1 class="mt-1 text-xl sm:text-2xl font-extrabold tracking-tight">
+            Placement Test Adaptif SNBT
+          </h1>
+          <p class="mt-1 text-xs text-slate-300">Brain Academy Bogor Permata</p>
+        </div>
+
+        <div class="p-8 text-center">
+          <div class="w-16 h-16 rounded-2xl bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center mx-auto mb-5">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+            </svg>
+          </div>
+
+          <h2 class="text-lg font-extrabold text-slate-900">Gerbang Ujian Belum Dibuka</h2>
+          <p id="gate-closed-message" class="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
+            Akses Placement Test saat ini sedang ditutup.
+          </p>
+
+          <button
+            id="btn-recheck-gate"
+            type="button"
+            class="mt-7 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            <span>Periksa Ulang Akses</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 0C. LAYAR GANGGUAN KONEKSI SAAT CEK GERBANG -->
+    <section id="view-gate-error" class="hidden w-full max-w-md fade-in">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-8 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto mb-5">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.14 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path>
+          </svg>
+        </div>
+        <h2 class="text-lg font-extrabold text-slate-900">Tidak Dapat Menghubungi Server</h2>
+        <p id="gate-error-message" class="mt-2 text-sm text-slate-600 leading-relaxed">
+          Koneksi internet sedang tidak stabil atau server sedang sibuk. Pastikan perangkatmu terhubung ke internet lalu coba lagi.
+        </p>
+        <button
+          id="btn-reload-gate"
+          type="button"
+          class="mt-6 w-full py-3 px-5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm shadow transition cursor-pointer"
+        >
+          Muat Ulang
+        </button>
+      </div>
+    </section>
+
+    <!-- 1. HALAMAN LOGIN WHITELIST + SERVER-SIDE START LOCK -->
+    <section id="view-entry" class="hidden w-full max-w-3xl fade-in">
       <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
         <!-- Banner Judul -->
         <div class="bg-gradient-to-br from-blue-50 via-white to-slate-50 px-6 sm:px-10 pt-8 pb-6 border-b border-slate-200 text-center">
@@ -188,49 +258,51 @@
         </div>
 
         <div class="p-6 sm:p-8 space-y-6">
-          <!-- Formulir Identitas Ringkas -->
+          <!-- Formulir Login Whitelist Terverifikasi Server -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="sm:col-span-2">
               <label for="input-nama" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                Nama Lengkap Peserta <span class="text-red-500">*</span>
+                Nama Lengkap Siswa <span class="text-red-500">*</span>
               </label>
               <input
                 type="text"
                 id="input-nama"
                 autocomplete="name"
-                placeholder="Contoh: Nadya Putri Maharani"
+                placeholder="Masukkan nama sesuai daftar cabang (misal: Penguji Sesi Satu)"
                 class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
               />
               <p id="err-nama" class="hidden mt-1.5 text-xs font-semibold text-red-600"></p>
             </div>
 
-            <div>
-              <label for="input-nis" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                ID Peserta / NIS <span class="text-slate-400 font-normal">(opsional)</span>
+            <div id="kode-field-wrapper" class="sm:col-span-2">
+              <label for="input-kode" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Kode Verifikasi (NIS / 4 Digit Akhir No. HP) <span class="text-red-500">*</span>
               </label>
               <input
                 type="text"
-                id="input-nis"
-                placeholder="Kosongkan untuk generate otomatis"
-                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                id="input-kode"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Contoh kode demo: 0001 atau 9999"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
               />
+              <p id="err-kode" class="hidden mt-1.5 text-xs font-semibold text-red-600"></p>
             </div>
 
-            <div>
-              <label for="input-kelas" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                Asal Kelas <span class="text-red-500">*</span>
+            <!-- Kolom Token Sesi (muncul otomatis jika require_token === true) -->
+            <div id="token-field-wrapper" class="hidden">
+              <label for="input-token" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Token Sesi Ujian <span class="text-red-500">*</span>
               </label>
-              <select
-                id="input-kelas"
-                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
-              >
-                <option value="">— Pilih Asal Kelas —</option>
-                <option value="12 IPA 1">12 IPA 1</option>
-                <option value="12 IPA 2">12 IPA 2</option>
-                <option value="12 IPS 1">12 IPS 1</option>
-                <option value="Tim Akademik (Penguji)">Tim Akademik (Penguji)</option>
-              </select>
-              <p id="err-kelas" class="hidden mt-1.5 text-xs font-semibold text-red-600"></p>
+              <input
+                type="text"
+                id="input-token"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Minta token dari pengawas"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 font-mono uppercase focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+              />
+              <p id="err-token" class="hidden mt-1.5 text-xs font-semibold text-red-600"></p>
             </div>
           </div>
 
@@ -260,14 +332,23 @@
             </ul>
           </div>
 
+          <!-- Kotak Error Validasi Server (Anti-Susup / Anti-Incognito / Token Salah / Izin Ditahan) -->
+          <div id="login-server-error" class="hidden rounded-xl bg-red-50 border-2 border-red-300 p-4 flex items-start gap-3 text-red-800">
+            <svg class="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <div class="text-sm font-semibold leading-relaxed" id="login-server-error-text"></div>
+          </div>
+
           <!-- Tombol Mulai Placement Test -->
           <button
             id="btn-start-test"
             type="button"
-            class="w-full py-3.5 px-6 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-blue-700/20 transition flex items-center justify-center gap-2 cursor-pointer"
+            class="w-full py-3.5 px-6 rounded-xl bg-blue-700 hover:bg-blue-800 disabled:bg-blue-400 disabled:cursor-not-allowed active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-blue-700/20 transition flex items-center justify-center gap-2 cursor-pointer"
           >
-            <span>Mulai Placement Test</span>
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <span id="btn-start-spinner" class="hidden w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin"></span>
+            <span id="btn-start-label">Mulai Placement Test</span>
+            <svg id="btn-start-arrow" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
             </svg>
           </button>
@@ -401,29 +482,29 @@
       </p>
     </section>
 
-    <!-- 4. LAYAR LOADING PENGIRIMAN DATA -->
+    <!-- 4. LAYAR LOADING PENGIRIMAN DATA (DENGAN INDIKATOR AUTO-RETRY) -->
     <section id="view-submitting" class="hidden w-full max-w-md fade-in">
       <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-10 text-center">
         <div class="w-14 h-14 border-4 border-blue-100 border-t-blue-700 rounded-full animate-spin mx-auto mb-5"></div>
-        <h2 class="text-lg font-bold text-slate-800">Menyimpan Respons Tes...</h2>
-        <p class="mt-1.5 text-sm text-slate-500">
+        <h2 id="submitting-title" class="text-lg font-bold text-slate-800">Menyimpan Respons Tes...</h2>
+        <p id="submitting-detail" class="mt-1.5 text-sm text-slate-500">
           Mohon tunggu sebentar dan jangan menutup halaman ini.
         </p>
       </div>
     </section>
 
-    <!-- 5. LAYAR SELESAI TES (EMBARGO MUTLAK — TANPA SKOR / KATEGORI KELAS) -->
+    <!-- 5. LAYAR SELESAI TES (EMBARGO MUTLAK + JARING PENGAMAN OFFLINE) -->
     <section id="view-completed" class="hidden w-full max-w-xl fade-in">
       <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
-        <div class="bg-emerald-600 h-2 w-full"></div>
+        <div id="completed-top-bar" class="bg-emerald-600 h-2 w-full"></div>
         <div class="p-8 sm:p-10 text-center">
-          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-5">
+          <div id="completed-icon-wrap" class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-5">
             <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
             </svg>
           </div>
 
-          <h2 class="text-2xl font-extrabold text-slate-900">
+          <h2 id="completed-heading" class="text-2xl font-extrabold text-slate-900">
             Placement Test Selesai &amp; Jawaban Berhasil Tersimpan
           </h2>
 
@@ -432,26 +513,50 @@
           </p>
 
           <!-- Status Sinkronisasi Server -->
-          <div id="sync-status-box" class="mt-6 rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs text-slate-600 space-y-1">
-            <div class="flex items-center justify-between">
+          <div id="sync-status-box" class="mt-6 rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs text-slate-600 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-slate-500">ID Peserta</span>
               <span id="completed-student-id" class="font-mono font-bold text-slate-800">-</span>
             </div>
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500">Asal Kelas</span>
+              <span id="completed-student-class" class="font-bold text-slate-800">-</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
               <span class="text-slate-500">Status Pengiriman</span>
-              <span id="completed-sync-badge" class="font-bold text-emerald-700">Tersimpan</span>
+              <span id="completed-sync-badge" class="font-bold text-emerald-700">Tersimpan di Server</span>
             </div>
           </div>
 
-          <!-- Tombol Retry jika terjadi gangguan jaringan -->
-          <div id="retry-sync-wrapper" class="hidden mt-4">
-            <button
-              id="btn-retry-sync"
-              type="button"
-              class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow transition cursor-pointer"
-            >
-              Coba Kirim Ulang ke Server
-            </button>
+          <!-- Panel Penyelamat Offline (Muncul HANYA jika pendingSubmit === true setelah 3x Auto-Retry gagal) -->
+          <div id="retry-sync-wrapper" class="hidden mt-5 rounded-xl bg-amber-50 border border-amber-300 p-5 text-left space-y-3">
+            <div class="flex items-start gap-2.5">
+              <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+              </svg>
+              <div class="text-xs text-amber-900 leading-relaxed">
+                <p class="font-extrabold text-sm text-amber-950">Jawaban Aman di Perangkat, Belum Terkirim ke Server</p>
+                <p class="mt-1">
+                  Pengiriman otomatis telah dicoba 3 kali namun koneksi internet sedang terputus. Pastikan Wi-Fi/data aktif lalu klik <strong>Coba Kirim Ulang Sekarang</strong>, atau unduh file bukti <code>.json</code> untuk diserahkan ke pengawas.
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+              <button
+                id="btn-retry-sync"
+                type="button"
+                class="flex-1 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold shadow transition cursor-pointer"
+              >
+                Coba Kirim Ulang Sekarang
+              </button>
+              <button
+                id="btn-download-json-completed"
+                type="button"
+                class="flex-1 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+              >
+                Unduh File Bukti Jawaban (.json)
+              </button>
+            </div>
           </div>
 
           <!-- Tombol Demo Reset (Khusus Penguji — aktif hanya jika SIM_CONFIG.ENABLE_DEMO_RESET = true) -->
@@ -471,7 +576,7 @@
       </div>
     </section>
 
-    <!-- 6. LAYAR TERMINASI OTOMATIS (AUTO-TERMINATE / TIDAK VALID) -->
+    <!-- 6. LAYAR TERMINASI OTOMATIS (AUTO-TERMINATE + JARING PENGAMAN OFFLINE) -->
     <section id="view-terminated" class="hidden w-full max-w-xl fade-in">
       <div class="bg-white rounded-2xl shadow-xl border-2 border-red-600 overflow-hidden">
         <div class="bg-red-600 px-6 py-4 flex items-center justify-center gap-2 text-white">
@@ -489,32 +594,45 @@
           </p>
 
           <div class="mt-6 rounded-xl bg-red-50 border border-red-200 p-4 text-xs text-red-900 space-y-1.5 text-left">
-            <div class="flex justify-between">
+            <div class="flex justify-between gap-2">
               <span class="text-red-700">Peserta</span>
-              <span id="term-student-info" class="font-bold">-</span>
+              <span id="term-student-info" class="font-bold text-right">-</span>
             </div>
-            <div class="flex justify-between">
+            <div class="flex justify-between gap-2">
               <span class="text-red-700">Pelanggaran Berarti</span>
               <span id="term-major-count" class="font-bold">0 kali</span>
             </div>
-            <div class="flex justify-between">
+            <div class="flex justify-between gap-2">
               <span class="text-red-700">Akumulasi Keluar Layar</span>
               <span id="term-total-sec" class="font-bold">0.0 detik</span>
             </div>
-            <div class="flex justify-between">
+            <div class="flex justify-between gap-2">
               <span class="text-red-700">Status Laporan Server</span>
               <span id="term-sync-badge" class="font-bold">Terkirim</span>
             </div>
           </div>
 
-          <div id="term-retry-wrapper" class="hidden mt-4">
-            <button
-              id="btn-term-retry"
-              type="button"
-              class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow transition cursor-pointer"
-            >
-              Kirim Ulang Laporan ke Server
-            </button>
+          <!-- Panel Penyelamat Offline pada Layar Terminasi -->
+          <div id="term-retry-wrapper" class="hidden mt-5 rounded-xl bg-amber-50 border border-amber-300 p-4 text-left space-y-3">
+            <p class="text-xs font-semibold text-amber-900 leading-relaxed">
+              Pengiriman laporan sesi tertunda karena gangguan koneksi (3x percobaan gagal). Sambungkan internet lalu kirim ulang, atau unduh file bukti <code>.json</code> untuk pengawas.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button
+                id="btn-term-retry"
+                type="button"
+                class="flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold shadow transition cursor-pointer"
+              >
+                Coba Kirim Ulang Sekarang
+              </button>
+              <button
+                id="btn-download-json-terminated"
+                type="button"
+                class="flex-1 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+              >
+                Unduh File Bukti Jawaban (.json)
+              </button>
+            </div>
           </div>
 
           <!-- Tombol Demo Reset (Khusus Penguji — aktif hanya jika SIM_CONFIG.ENABLE_DEMO_RESET = true) -->
@@ -590,7 +708,7 @@
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200">
       <h3 class="text-base font-extrabold text-slate-900">Reset Sesi Demo?</h3>
       <p class="mt-2 text-sm text-slate-600 leading-relaxed">
-        Data sesi lokal di browser ini akan dibersihkan agar penguji dapat menguji skenario peserta baru. Data yang sudah terkirim ke Google Sheets tidak terhapus.
+        Data sesi lokal di browser ini akan dibersihkan agar penguji dapat menguji skenario peserta baru. Data yang sudah terkirim ke Google Sheets tidak terhapus. (Untuk memakai ulang akun tester yang sama, jalankan juga menu <strong>Reset Status 4 Akun Tester</strong> di Google Sheets).
       </p>
       <div class="mt-5 flex items-center justify-end gap-2.5">
         <button
@@ -612,7 +730,7 @@
   </div>
 
   <!-- ======================================================================
-       LOGIKA APLIKASI CBT ADAPTIF 2 LAPIS (VANILLA JS MURNI)
+       LOGIKA APLIKASI CBT ADAPTIF 2 LAPIS + REMOTE GATE + OFFLINE RESCUE
        ====================================================================== -->
   <script>
     "use strict";
@@ -622,10 +740,14 @@
        ======================================================================== */
     const SIM_CONFIG = {
       GOOGLE_SCRIPT_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbzBRV7l6x2aUlkU1f3hBWXc8sBD_wlY2neL5BXfHwjLdBmKTnMB-92Q5KNHjxYF8SYMtg/exec",
-      TRANSITION_SECONDS: 15,    // Jeda transisi antar-subtes (detik)
-      SOFT_LOCK_SECONDS: 5,      // Kunci tombol "Kunci & Lanjut" di awal soal (detik)
-      BELUM_PAHAM_UNLOCK_SEC: 3, // Jeda singkat aktifnya tombol "Belum Paham" (detik)
-      ENABLE_DEMO_RESET: true,   // Ubah ke false saat produksi asli
+      TRANSITION_SECONDS: 15,      // Jeda transisi antar-subtes (detik)
+      SOFT_LOCK_SECONDS: 5,        // Kunci tombol "Kunci & Lanjut" di awal soal (detik)
+      BELUM_PAHAM_UNLOCK_SEC: 3,   // Jeda singkat aktifnya tombol "Belum Paham" (detik)
+      ENABLE_DEMO_RESET: true,     // Ubah ke false saat produksi asli
+      REQUEST_TIMEOUT_MS: 15000,   // Timeout per panggilan fetch ke GAS
+      RETRY_DELAYS_MS: [2000, 4000, 8000], // Auto-Retry 3 kali (2 dtk, 4 dtk, 8 dtk)
+      JITTER_MIN_MS: 300,          // Random jitter minimum sebelum submit akhir
+      JITTER_MAX_MS: 1500,         // Random jitter maksimum sebelum submit akhir
       STORAGE_KEY: "ba_snbt2027_adaptive_sim_v1"
     };
 
@@ -962,13 +1084,13 @@
       return copy;
     }
 
-    function generateStudentId() {
+    function generateSessionId() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let suffix = "";
+      let rand4 = "";
       for (let i = 0; i < 4; i++) {
-        suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+        rand4 += chars.charAt(Math.floor(Math.random() * chars.length));
       }
-      return "SIM-2026-" + suffix;
+      return "DEMO-SES-" + Date.now() + "-" + rand4;
     }
 
     function buildRandomizationPlan() {
@@ -1032,10 +1154,15 @@
     }
 
     /* ========================================================================
-       5. STATE SESI, HELPER FULLSCREEN, & AUTOSAVE LOCALSTORAGE
+       5. STATE SESI, GERBANG SERVER, HELPER FULLSCREEN, & AUTOSAVE LOCALSTORAGE
        ======================================================================== */
     let session = null;
     let currentInputDraft = null;
+    let gateConfig = {
+      gate_open: false,
+      require_token: false,
+      closed_message: "Akses Placement Test saat ini sedang ditutup."
+    };
 
     let itemTimerInterval = null;
     let autosaveInterval = null;
@@ -1045,11 +1172,16 @@
     let isAway = false;
     let awayStartTime = 0;
     let isSubmittingItem = false;
+    let isVerifyingStart = false;
     let fullscreenExitTimer = null;
     let isIntentionalExitFullscreen = false;
     let needReenterFullscreenOnClose = false;
     let pendingMathElement = null;
     let mathRetryTimer = null;
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
 
     function isInFullscreen() {
       return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
@@ -1089,6 +1221,9 @@
 
     function showView(viewId) {
       const views = [
+        "view-gate-loading",
+        "view-gate-closed",
+        "view-gate-error",
         "view-entry",
         "view-transition",
         "view-exam",
@@ -1107,6 +1242,46 @@
       const headerExam = document.getElementById("header-exam-status");
       if (headerExam) {
         headerExam.classList.toggle("hidden", viewId !== "view-exam");
+      }
+    }
+
+    /**
+     * Helper komunikasi POST anti-CORS (text/plain;charset=utf-8) dengan timeout.
+     */
+    async function postToGAS(payloadObj, timeoutMs) {
+      const url = (SIM_CONFIG.GOOGLE_SCRIPT_WEB_APP_URL || "").trim();
+      if (!url || url === "PASTE_URL_WEB_APP_GAS_DI_SINI") {
+        throw new Error("URL Web App Google Apps Script belum dikonfigurasi.");
+      }
+
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timerId = controller
+        ? setTimeout(() => controller.abort(), timeoutMs || SIM_CONFIG.REQUEST_TIMEOUT_MS)
+        : null;
+
+      try {
+        const fetchOpts = {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payloadObj)
+        };
+        if (controller) {
+          fetchOpts.signal = controller.signal;
+        }
+
+        const response = await fetch(url, fetchOpts);
+        if (!response.ok) {
+          throw new Error("Server merespons status HTTP " + response.status);
+        }
+
+        const text = await response.text();
+        try {
+          return JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error("Respon server bukan JSON valid.");
+        }
+      } finally {
+        if (timerId) clearTimeout(timerId);
       }
     }
 
@@ -1152,23 +1327,103 @@
     };
 
     /* ========================================================================
-       7. ALUR ENTRY (ZERO-FRICTION) & MULAI TES
+       7. CEK GERBANG SERVER (ACTION: "check_gate") & LOGIN WHITELIST (ACTION: "start_session")
        ======================================================================== */
-    function handleStartTest() {
-      const namaEl = document.getElementById("input-nama");
-      const nisEl = document.getElementById("input-nis");
-      const kelasEl = document.getElementById("input-kelas");
-      const errNama = document.getElementById("err-nama");
-      const errKelas = document.getElementById("err-kelas");
+    function configureLoginFormForGate() {
+      const tokenWrap = document.getElementById("token-field-wrapper");
+      const kodeWrap = document.getElementById("kode-field-wrapper");
+      const errBox = document.getElementById("login-server-error");
 
-      const nama = namaEl.value.trim();
-      const nis = nisEl.value.trim() || generateStudentId();
-      const kelas = kelasEl.value.trim();
+      errBox.classList.add("hidden");
+      document.getElementById("err-nama").classList.add("hidden");
+      document.getElementById("err-kode").classList.add("hidden");
+      document.getElementById("err-token").classList.add("hidden");
+
+      if (gateConfig.require_token) {
+        tokenWrap.classList.remove("hidden");
+        kodeWrap.classList.remove("sm:col-span-2");
+      } else {
+        tokenWrap.classList.add("hidden");
+        kodeWrap.classList.add("sm:col-span-2");
+        document.getElementById("input-token").value = "";
+      }
+    }
+
+    async function checkGateOnStartup() {
+      showView("view-gate-loading");
+
+      try {
+        const res = await postToGAS({ action: "check_gate" }, SIM_CONFIG.REQUEST_TIMEOUT_MS);
+
+        if (!res || res.ok !== true) {
+          throw new Error((res && res.message) || "Status gerbang tidak dapat dibaca.");
+        }
+
+        gateConfig = {
+          gate_open: !!res.gate_open,
+          require_token: !!res.require_token,
+          closed_message: (res.closed_message && String(res.closed_message).trim())
+            ? String(res.closed_message).trim()
+            : "Akses Placement Test saat ini sedang ditutup."
+        };
+
+        if (!gateConfig.gate_open) {
+          document.getElementById("gate-closed-message").textContent = gateConfig.closed_message;
+          showView("view-gate-closed");
+          return;
+        }
+
+        configureLoginFormForGate();
+        showView("view-entry");
+      } catch (err) {
+        console.error("Gagal check_gate:", err);
+        document.getElementById("gate-error-message").textContent =
+          "Koneksi ke server jadwal sedang terkendala. Pastikan perangkat terhubung ke internet lalu klik Muat Ulang.";
+        showView("view-gate-error");
+      }
+    }
+
+    function setStartButtonLoading(isLoading) {
+      isVerifyingStart = isLoading;
+      const btn = document.getElementById("btn-start-test");
+      const spinner = document.getElementById("btn-start-spinner");
+      const label = document.getElementById("btn-start-label");
+      const arrow = document.getElementById("btn-start-arrow");
+
+      btn.disabled = isLoading;
+      spinner.classList.toggle("hidden", !isLoading);
+      arrow.classList.toggle("hidden", isLoading);
+      label.textContent = isLoading ? "Memverifikasi akses peserta..." : "Mulai Placement Test";
+    }
+
+    function showLoginServerError(msg) {
+      const box = document.getElementById("login-server-error");
+      const txt = document.getElementById("login-server-error-text");
+      txt.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    async function handleStartTest() {
+      if (isVerifyingStart) return;
+
+      const namaEl = document.getElementById("input-nama");
+      const kodeEl = document.getElementById("input-kode");
+      const tokenEl = document.getElementById("input-token");
+      const errNama = document.getElementById("err-nama");
+      const errKode = document.getElementById("err-kode");
+      const errToken = document.getElementById("err-token");
+      const serverErrBox = document.getElementById("login-server-error");
+
+      serverErrBox.classList.add("hidden");
+
+      const namaInput = namaEl.value.trim();
+      const kodeVerifikasi = kodeEl.value.trim();
+      const tokenInput = gateConfig.require_token ? tokenEl.value.trim().toUpperCase() : "";
 
       let valid = true;
 
-      if (nama.length < 3) {
-        errNama.textContent = "Nama lengkap wajib diisi minimal 3 karakter.";
+      if (namaInput.length < 3) {
+        errNama.textContent = "Nama lengkap siswa wajib diisi minimal 3 karakter.";
         errNama.classList.remove("hidden");
         namaEl.focus();
         valid = false;
@@ -1176,48 +1431,104 @@
         errNama.classList.add("hidden");
       }
 
-      if (!kelas) {
-        errKelas.textContent = "Silakan pilih asal kelas terlebih dahulu.";
-        errKelas.classList.remove("hidden");
-        if (valid) kelasEl.focus();
+      if (!kodeVerifikasi) {
+        errKode.textContent = "Kode verifikasi (NIS / 4 digit akhir No. HP) wajib diisi.";
+        errKode.classList.remove("hidden");
+        if (valid) kodeEl.focus();
         valid = false;
       } else {
-        errKelas.classList.add("hidden");
+        errKode.classList.add("hidden");
+      }
+
+      if (gateConfig.require_token && !tokenInput) {
+        errToken.textContent = "Token sesi ujian wajib diisi sesuai arahan pengawas.";
+        errToken.classList.remove("hidden");
+        if (valid) tokenEl.focus();
+        valid = false;
+      } else {
+        errToken.classList.add("hidden");
       }
 
       if (!valid) return;
 
-      const plan = buildRandomizationPlan();
+      const generatedSessionId = generateSessionId();
+      setStartButtonLoading(true);
 
-      session = {
-        student_id: nis,
-        nama_siswa: nama,
-        asal_kelas: kelas,
-        subtestOrder: plan.subtestOrder,
-        slotOrders: plan.slotOrders,
-        optionOrders: plan.optionOrders,
-        rowOrders: plan.rowOrders,
-        state: "EXAM",
-        subtestIdx: 0,
-        slotIdx: 0,
-        tier: "INTI",
-        startedAtMs: Date.now(),
-        itemElapsedSec: 0,
-        tab_major_violations: 0,
-        tab_minor_violations: 0,
-        tab_total_seconds: 0,
-        status_sesi_web: "IN_PROGRESS",
-        logs: [],
-        serverSynced: false
-      };
+      try {
+        const res = await postToGAS({
+          action: "start_session",
+          nama_input: namaInput,
+          kode_verifikasi: kodeVerifikasi,
+          token_input: tokenInput,
+          session_id: generatedSessionId
+        }, SIM_CONFIG.REQUEST_TIMEOUT_MS);
 
-      saveSessionLocal();
-      requestFullscreenGraceful();
-      startAutosaveLoop();
-      enterCurrentItem(false);
+        if (!res || res.ok !== true) {
+          const msg = (res && res.message)
+            ? String(res.message)
+            : "Verifikasi peserta ditolak oleh server. Periksa kembali datamu.";
+          showLoginServerError(msg);
+          setStartButtonLoading(false);
+          return;
+        }
+
+        // LOLOS VERIFIKASI SERVER (Whitelist + Token + Start Lock Server)
+        const plan = buildRandomizationPlan();
+
+        session = {
+          session_id: String(res.session_id || generatedSessionId).trim(),
+          sesi_aktif: String(res.sesi_aktif || "-").trim(),
+          student_id: String(res.student_id || kodeVerifikasi).trim(),
+          nama_siswa: String(res.nama_resmi || namaInput).trim(),
+          asal_kelas: String(res.asal_kelas || "-").trim(),
+          subtestOrder: plan.subtestOrder,
+          slotOrders: plan.slotOrders,
+          optionOrders: plan.optionOrders,
+          rowOrders: plan.rowOrders,
+          state: "EXAM",
+          subtestIdx: 0,
+          slotIdx: 0,
+          tier: "INTI",
+          startedAtMs: Date.now(),
+          itemElapsedSec: 0,
+          tab_major_violations: 0,
+          tab_minor_violations: 0,
+          tab_total_seconds: 0,
+          status_sesi_web: "IN_PROGRESS",
+          logs: [],
+          serverSynced: false,
+          pendingSubmit: false,
+          pendingPayload: null
+        };
+
+        saveSessionLocal();
+        setStartButtonLoading(false);
+        requestFullscreenGraceful();
+        startAutosaveLoop();
+        enterCurrentItem(false);
+      } catch (err) {
+        console.error("Gagal start_session:", err);
+        showLoginServerError(
+          "Gagal menghubungi server verifikasi. Pastikan koneksi internetmu stabil lalu klik Mulai Placement Test kembali."
+        );
+        setStartButtonLoading(false);
+      }
     }
 
     document.getElementById("btn-start-test").addEventListener("click", handleStartTest);
+    document.getElementById("btn-recheck-gate").addEventListener("click", checkGateOnStartup);
+    document.getElementById("btn-reload-gate").addEventListener("click", checkGateOnStartup);
+
+    ["input-nama", "input-kode", "input-token"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("keydown", e => {
+          if (e.key === "Enter") {
+            handleStartTest();
+          }
+        });
+      }
+    });
 
     /* ========================================================================
        8. NAVIGASI SLOT, RENDER SOAL, & DUAL-TIER TIMER
@@ -1877,7 +2188,8 @@
     });
 
     /* ========================================================================
-       12. FINALISASI SESI, PAYLOAD BATCH, & PENGIRIMAN KE GOOGLE APPS SCRIPT
+       12. FINALISASI SESI, PAYLOAD BATCH (action: "submit_exam"),
+           RANDOM JITTER, AUTO-RETRY 3x, & UNDUH BUKTI OFFLINE (.json)
        ======================================================================== */
     function buildBatchPayload() {
       const totalDurationSec = session.finishedAtMs && session.startedAtMs
@@ -1885,6 +2197,9 @@
         : Math.max(1, Math.round((Date.now() - (session.startedAtMs || Date.now())) / 1000));
 
       return {
+        action: "submit_exam",
+        session_id: session.session_id || generateSessionId(),
+        sesi_aktif: session.sesi_aktif || "-",
         student_id: session.student_id,
         nama_siswa: session.nama_siswa,
         asal_kelas: session.asal_kelas,
@@ -1894,6 +2209,78 @@
         status_sesi_web: session.status_sesi_web,
         total_duration_sec: totalDurationSec,
         logs: session.logs || []
+      };
+    }
+
+    function updateSubmittingUI(titleText, detailText) {
+      const t = document.getElementById("submitting-title");
+      const d = document.getElementById("submitting-detail");
+      if (t) t.textContent = titleText;
+      if (d) d.textContent = detailText;
+    }
+
+    /**
+     * Mengirim payload submit_exam dengan:
+     * - Random Jitter 300-1500ms (mencegah thundering herd saat puluhan siswa selesai bersamaan)
+     * - Auto-Retry 3 kali (2 dtk, 4 dtk, 8 dtk) jika jaringan putus atau timeout
+     */
+    async function sendBatchWithResilience(payload, useJitter) {
+      const url = (SIM_CONFIG.GOOGLE_SCRIPT_WEB_APP_URL || "").trim();
+      if (!url || url === "PASTE_URL_WEB_APP_GAS_DI_SINI") {
+        return {
+          ok: true,
+          demoLocal: true,
+          message: "Mode Demo Lokal (URL Web App GAS belum ditautkan)"
+        };
+      }
+
+      if (useJitter) {
+        const span = Math.max(0, SIM_CONFIG.JITTER_MAX_MS - SIM_CONFIG.JITTER_MIN_MS);
+        const jitterMs = SIM_CONFIG.JITTER_MIN_MS + Math.floor(Math.random() * (span + 1));
+        updateSubmittingUI("Menyimpan Respons Tes...", "Mohon tunggu sebentar dan jangan menutup halaman ini.");
+        await sleep(jitterMs);
+      }
+
+      const retryDelays = SIM_CONFIG.RETRY_DELAYS_MS || [2000, 4000, 8000];
+      const maxRetries = retryDelays.length;
+
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          if (attempt === 0) {
+            updateSubmittingUI("Menyimpan Respons Tes...", "Mengirim paket jawaban ke server...");
+          } else {
+            updateSubmittingUI(
+              `Mencoba Mengirim Ulang (${attempt}/${maxRetries})...`,
+              "Koneksi melambat, sistem sedang menyambung kembali secara otomatis."
+            );
+          }
+
+          const data = await postToGAS(payload, SIM_CONFIG.REQUEST_TIMEOUT_MS);
+          if (data && data.status === "saved") {
+            return {
+              ok: true,
+              demoLocal: false,
+              message: data.duplicate ? "Tersimpan di Server (Terverifikasi)" : "Tersimpan di Server"
+            };
+          }
+          throw new Error((data && data.message) || "Respon penyimpanan tidak valid.");
+        } catch (err) {
+          console.warn(`Percobaan submit_exam ke-${attempt + 1} gagal:`, err);
+          if (attempt < maxRetries) {
+            const waitMs = retryDelays[attempt];
+            updateSubmittingUI(
+              `Koneksi Terganggu — Mengulang (${attempt + 1}/${maxRetries})`,
+              `Menunggu ${Math.round(waitMs / 1000)} detik sebelum mengirim ulang otomatis...`
+            );
+            await sleep(waitMs);
+          }
+        }
+      }
+
+      return {
+        ok: false,
+        demoLocal: false,
+        message: "Tertunda (tersimpan lokal — gunakan tombol kirim ulang / unduh .json)"
       };
     }
 
@@ -1908,6 +2295,11 @@
       session.status_sesi_web = finalStatus;
       session.state = finalStatus === "COMPLETED" ? "COMPLETED" : "TERMINATED";
       session.finishedAtMs = Date.now();
+
+      const payload = buildBatchPayload();
+      session.pendingPayload = payload;
+      session.pendingSubmit = true;
+      session.serverSynced = false;
       saveSessionLocal();
 
       // Keluar dari fullscreen secara halus
@@ -1923,9 +2315,9 @@
 
       showView("view-submitting");
 
-      const payload = buildBatchPayload();
-      const syncResult = await sendBatchToGAS(payload);
+      const syncResult = await sendBatchWithResilience(payload, true);
       session.serverSynced = syncResult.ok;
+      session.pendingSubmit = !syncResult.ok;
       saveSessionLocal();
 
       if (finalStatus === "COMPLETED") {
@@ -1935,61 +2327,38 @@
       }
     }
 
-    async function sendBatchToGAS(payload) {
-      const url = (SIM_CONFIG.GOOGLE_SCRIPT_WEB_APP_URL || "").trim();
-
-      // Mode Demo Offline (URL Web App belum diisi)
-      if (!url || url === "PASTE_URL_WEB_APP_GAS_DI_SINI") {
-        return {
-          ok: true,
-          demoLocal: true,
-          message: "Mode Demo Lokal (URL Web App GAS belum ditautkan)"
-        };
-      }
-
-      try {
-        // Protokol Anti-CORS: Content-Type text/plain;charset=utf-8
-        const response = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-
-        if (!response.ok) {
-          throw new Error("HTTP " + response.status);
-        }
-
-        const data = await response.json().catch(() => ({ status: "saved" }));
-        return {
-          ok: true,
-          demoLocal: false,
-          message: data && data.status === "saved" ? "Tersimpan di Server" : "Terkirim ke Server"
-        };
-      } catch (err) {
-        console.error("Gagal kirim ke GAS:", err);
-        return {
-          ok: false,
-          demoLocal: false,
-          message: "Tersimpan lokal (gangguan jaringan — silakan klik kirim ulang)"
-        };
-      }
-    }
-
     function renderCompletedScreen(syncResult) {
+      const isPending = !!(session && session.pendingSubmit) || (syncResult && !syncResult.ok);
+
+      const topBar = document.getElementById("completed-top-bar");
+      const iconWrap = document.getElementById("completed-icon-wrap");
+      const heading = document.getElementById("completed-heading");
+
+      if (isPending) {
+        topBar.className = "bg-amber-500 h-2 w-full";
+        iconWrap.className = "w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-5";
+        heading.textContent = "Placement Test Selesai — Menunggu Pengiriman ke Server";
+      } else {
+        topBar.className = "bg-emerald-600 h-2 w-full";
+        iconWrap.className = "w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-5";
+        heading.textContent = "Placement Test Selesai & Jawaban Berhasil Tersimpan";
+      }
+
       document.getElementById("completed-message").textContent =
         `Terima kasih, ${session.nama_siswa}. Seluruh responsmu telah direkam secara otomatis. Hasil pemetaan kemampuan dan penempatan kelas akan diinformasikan setelah evaluasi oleh Tim Akademik.`;
-      document.getElementById("completed-student-id").textContent = session.student_id;
+      document.getElementById("completed-student-id").textContent = session.student_id || "-";
+      document.getElementById("completed-student-class").textContent = session.asal_kelas || "-";
 
       const syncBadge = document.getElementById("completed-sync-badge");
       const retryWrap = document.getElementById("retry-sync-wrapper");
 
-      if (syncResult && !syncResult.ok) {
-        syncBadge.textContent = syncResult.message;
-        syncBadge.className = "font-bold text-amber-700";
+      if (isPending) {
+        syncBadge.textContent = (syncResult && syncResult.message) || "Belum terkirim ke server (aman di perangkat)";
+        syncBadge.className = "font-bold text-amber-700 text-right";
         retryWrap.classList.remove("hidden");
       } else {
         syncBadge.textContent = (syncResult && syncResult.message) || "Tersimpan di Server";
-        syncBadge.className = "font-bold text-emerald-700";
+        syncBadge.className = "font-bold text-emerald-700 text-right";
         retryWrap.classList.add("hidden");
       }
 
@@ -2001,21 +2370,25 @@
     }
 
     function renderTerminatedScreen(syncResult) {
+      const isPending = !!(session && session.pendingSubmit) || (syncResult && !syncResult.ok);
+
       document.getElementById("term-student-info").textContent =
         `${session.nama_siswa} (${session.student_id})`;
       document.getElementById("term-major-count").textContent =
         `${session.tab_major_violations} kali`;
       document.getElementById("term-total-sec").textContent =
-        `${session.tab_total_seconds.toFixed(1)} detik`;
+        `${(session.tab_total_seconds || 0).toFixed(1)} detik`;
 
       const badge = document.getElementById("term-sync-badge");
       const retryWrap = document.getElementById("term-retry-wrapper");
 
-      if (syncResult && !syncResult.ok) {
+      if (isPending) {
         badge.textContent = "Tertunda (gangguan jaringan)";
+        badge.className = "font-bold text-amber-700";
         retryWrap.classList.remove("hidden");
       } else {
         badge.textContent = (syncResult && syncResult.message) || "Terkirim ke Server";
+        badge.className = "font-bold text-red-900";
         retryWrap.classList.add("hidden");
       }
 
@@ -2029,18 +2402,43 @@
     async function retrySyncNow() {
       if (!session) return;
       showView("view-submitting");
-      const res = await sendBatchToGAS(buildBatchPayload());
-      session.serverSynced = res.ok;
+      const payload = session.pendingPayload || buildBatchPayload();
+      session.pendingPayload = payload;
       saveSessionLocal();
-      if (session.state === "COMPLETED") {
-        renderCompletedScreen(res);
-      } else {
+
+      const res = await sendBatchWithResilience(payload, false);
+      session.serverSynced = res.ok;
+      session.pendingSubmit = !res.ok;
+      saveSessionLocal();
+
+      if (session.state === "TERMINATED" || session.status_sesi_web === "TERMINATED_VIOLATION") {
         renderTerminatedScreen(res);
+      } else {
+        renderCompletedScreen(res);
       }
+    }
+
+    function downloadOfflineBackupJson() {
+      if (!session) return;
+      const payload = session.pendingPayload || buildBatchPayload();
+      const safeId = String(session.student_id || "peserta").replace(/[^a-zA-Z0-9_-]/g, "_");
+      const filename = `bukti_placement_${safeId}.json`;
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
     }
 
     document.getElementById("btn-retry-sync").addEventListener("click", retrySyncNow);
     document.getElementById("btn-term-retry").addEventListener("click", retrySyncNow);
+    document.getElementById("btn-download-json-completed").addEventListener("click", downloadOfflineBackupJson);
+    document.getElementById("btn-download-json-terminated").addEventListener("click", downloadOfflineBackupJson);
 
     /* ========================================================================
        13. RESET SESI DEMO (KHUSUS PENGUJI) & PEMBERSIHAN TIMER
@@ -2064,9 +2462,10 @@
       session = null;
       currentInputDraft = null;
       document.getElementById("input-nama").value = "";
-      document.getElementById("input-nis").value = "";
-      document.getElementById("input-kelas").value = "";
-      showView("view-entry");
+      document.getElementById("input-kode").value = "";
+      document.getElementById("input-token").value = "";
+      document.getElementById("login-server-error").classList.add("hidden");
+      checkGateOnStartup();
     }
 
     function stopItemTimer() {
@@ -2098,42 +2497,52 @@
     }
 
     /* ========================================================================
-       14. DIRECT RESUME SAAT HALAMAN DIBUKA / TER-REFRESH
+       14. ALUR PEMBUKAAN HALAMAN (onLoad) — GATE-ONLY LOCK & DIRECT RESUME
        ======================================================================== */
     window.addEventListener("DOMContentLoaded", () => {
       const saved = loadSessionLocal();
-      if (!saved) {
-        showView("view-entry");
+
+      // CEK 1 (PRIORITAS UTAMA — GATE-ONLY LOCK):
+      // Jika ada sesi aktif (EXAM / TRANSITION), langsung Direct Resume TANPA memanggil check_gate!
+      if (saved && (saved.state === "EXAM" || saved.state === "TRANSITION")) {
+        session = saved;
+        startAutosaveLoop();
+        if (session.state === "TRANSITION") {
+          const prevIdx = Math.max(0, session.subtestIdx - 1);
+          const prevCode = session.subtestOrder[prevIdx];
+          enterTransitionView(SUBTEST_BANK[prevCode] ? SUBTEST_BANK[prevCode].name : "");
+        } else {
+          enterCurrentItem(true);
+        }
         return;
       }
 
-      session = saved;
+      // CEK 2 (PENDING SUBMIT / SELESAI LOKAL):
+      if (
+        saved &&
+        (saved.pendingSubmit === true ||
+          saved.state === "COMPLETED" ||
+          saved.state === "TERMINATED" ||
+          saved.status_sesi_web === "TERMINATED_VIOLATION")
+      ) {
+        session = saved;
+        const syncState = {
+          ok: !saved.pendingSubmit && !!saved.serverSynced,
+          message: (!saved.pendingSubmit && saved.serverSynced)
+            ? "Tersimpan di Server"
+            : "Belum terkirim ke server (aman di perangkat)"
+        };
 
-      if (session.state === "COMPLETED") {
-        renderCompletedScreen({
-          ok: session.serverSynced,
-          message: session.serverSynced
-            ? "Tersimpan"
-            : "Belum tersinkronisasi ke server"
-        });
-      } else if (session.state === "TERMINATED") {
-        renderTerminatedScreen({
-          ok: session.serverSynced,
-          message: session.serverSynced
-            ? "Terkirim"
-            : "Belum tersinkronisasi ke server"
-        });
-      } else if (session.state === "TRANSITION") {
-        startAutosaveLoop();
-        const prevIdx = Math.max(0, session.subtestIdx - 1);
-        const prevCode = session.subtestOrder[prevIdx];
-        enterTransitionView(SUBTEST_BANK[prevCode] ? SUBTEST_BANK[prevCode].name : "");
-      } else if (session.state === "EXAM") {
-        startAutosaveLoop();
-        enterCurrentItem(true);
-      } else {
-        showView("view-entry");
+        if (saved.state === "TERMINATED" || saved.status_sesi_web === "TERMINATED_VIOLATION") {
+          renderTerminatedScreen(syncState);
+        } else {
+          renderCompletedScreen(syncState);
+        }
+        return;
       }
+
+      // CEK 3 (CEK GERBANG SERVER — action: "check_gate"):
+      checkGateOnStartup();
     });
   </script>
 </body>
