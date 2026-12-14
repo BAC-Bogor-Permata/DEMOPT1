@@ -359,7 +359,7 @@
               </li>
               <li class="flex items-start gap-2.5">
                 <span class="font-bold text-red-600 mt-0.5">5.</span>
-                <span>Batas maksimal <strong>3 kali pelanggaran</strong> (atau akumulasi keluar layar <strong>30 detik atau lebih</strong>) menghentikan ujian secara otomatis (<strong>Diskualifikasi</strong>) dan <strong>peserta tidak dapat mengulang ujian</strong>.</span>
+                <span>Batas maksimal <strong>3 kali pelanggaran</strong> (atau akumulasi keluar layar <strong>&ge; 15 detik</strong>) menghentikan ujian secara otomatis (<strong>Diskualifikasi</strong>) dan <strong>peserta tidak dapat mengulang ujian</strong>.</span>
               </li>
             </ul>
           </div>
@@ -751,7 +751,7 @@
               Kamu terdeteksi meninggalkan halaman tes.
             </p>
             <p id="modal-violation-meta" class="mt-3 text-xs font-semibold text-slate-500">
-              Akumulasi keluar layar: 0.0 / 30.0 detik
+              Akumulasi keluar layar: 0.0 / 15 detik
             </p>
           </div>
         </div>
@@ -809,6 +809,7 @@
       TRANSITION_SECONDS: 15,      // Jeda transisi antar-subtes (detik)
       SOFT_LOCK_SECONDS: 5,        // Kunci tombol "Kunci & Lanjut" di awal soal (detik)
       BELUM_PAHAM_UNLOCK_SEC: 3,   // Jeda singkat aktifnya tombol "Belum Paham" (detik)
+      MAX_AWAY_SECONDS: 15,        // Batas akumulasi keluar layar sebelum Auto-Terminate (detik)
       ENABLE_DEMO_RESET: true,     // Ubah ke false saat produksi asli
       REQUEST_TIMEOUT_MS: 15000,   // Timeout per panggilan fetch ke GAS
       RETRY_DELAYS_MS: [2000, 4000, 8000], // Auto-Retry 3 kali (2 dtk, 4 dtk, 8 dtk)
@@ -1244,15 +1245,15 @@
     let transitionInterval = null;
     let awayWatchInterval = null;
 
-    let isAway = false;
-    let awayStartTime = 0;
+    let awayStartMs = null;
     let isSubmittingItem = false;
     let isVerifyingStart = false;
     let fullscreenExitTimer = null;
     let isIntentionalExitFullscreen = false;
     let needReenterFullscreenOnClose = false;
     let wasFullscreenEntered = false;
-    let activeIncidentLock = false;
+    let lastIncidentDebounceMs = 0;
+    let isWarningModalOpen = false;
     let isFullscreenReadyGateOpen = false;
     let lastScreenshotTriggerMs = 0;
     let pendingMathElement = null;
@@ -1685,7 +1686,9 @@
         };
 
         wasFullscreenEntered = false;
-        activeIncidentLock = false;
+        lastIncidentDebounceMs = 0;
+        isWarningModalOpen = false;
+        awayStartMs = null;
         lastScreenshotTriggerMs = 0;
 
         saveSessionLocal();
@@ -1724,7 +1727,7 @@
       }
 
       if (session.state === "EXAM") {
-        if (!activeIncidentLock) {
+        if (!isWarningModalOpen) {
           deactivatePrivacyShield();
         }
       }
@@ -1905,7 +1908,7 @@
 
       // Tampilkan layar soal & hilangkan blur jika tidak sedang dalam insiden pelanggaran
       showView("view-exam");
-      if (!activeIncidentLock) {
+      if (!isWarningModalOpen) {
         deactivatePrivacyShield();
       }
 
@@ -2202,7 +2205,8 @@
       stopItemTimer();
       clearAwayState();
       deactivatePrivacyShield();
-      activeIncidentLock = false;
+      isWarningModalOpen = false;
+      lastIncidentDebounceMs = 0;
       if (transitionInterval) {
         clearInterval(transitionInterval);
         transitionInterval = null;
@@ -2247,11 +2251,13 @@
     document.getElementById("btn-skip-transition").addEventListener("click", startNextSubtestFromTransition);
 
     /* ========================================================================
-       11. PENGAWASAN FOKUS LAYAR PROGRESIF + DETEKSI TANGKAP LAYAR (v2.4)
+       11. PENGAWASAN FOKUS LAYAR PROGRESIF + DETEKSI TANGKAP LAYAR (v2.4.3)
+           - Debounce singkat 1.2 dtk terpisah dari status modal terbuka
+           - Sensor pindah tab aktif terus + Double Escalation saat modal terbuka
+           - Batas akumulasi keluar layar ketat: SIM_CONFIG.MAX_AWAY_SECONDS (15 dtk)
        ======================================================================== */
     function clearAwayState() {
-      isAway = false;
-      awayStartTime = 0;
+      awayStartMs = null;
       if (awayWatchInterval) {
         clearInterval(awayWatchInterval);
         awayWatchInterval = null;
@@ -2265,17 +2271,22 @@
     function triggerAutoTerminate() {
       clearAwayState();
       deactivatePrivacyShield();
-      activeIncidentLock = false;
+      isWarningModalOpen = false;
+      lastIncidentDebounceMs = 0;
       const modal = document.getElementById("modal-violation");
       if (modal) modal.classList.add("hidden");
       finalizeSession("TERMINATED_VIOLATION");
     }
 
-    function registerMajorViolation(type, detail, addSeconds) {
+    function registerMajorViolation(type, detail, addSeconds, forceEscalate) {
       if (!session || session.state !== "EXAM") return;
-      if (activeIncidentLock) return;
 
-      activeIncidentLock = true;
+      const nowMs = Date.now();
+      // Anti-double penalty: blokir pemicu duplikat dalam rentang < 1200 ms kecuali forceEscalate === true
+      if (!forceEscalate && nowMs - lastIncidentDebounceMs < 1200) return;
+
+      lastIncidentDebounceMs = nowMs;
+      isWarningModalOpen = true;
       clearAwayState();
       activatePrivacyShield();
 
@@ -2286,7 +2297,7 @@
 
       const secToAdd = Number(addSeconds) || 0;
       if (secToAdd > 0) {
-        session.tab_total_seconds = Number(((session.tab_total_seconds || 0) + secToAdd).toFixed(1));
+        session.tab_total_seconds = Math.round(((session.tab_total_seconds || 0) + secToAdd) * 10) / 10;
       }
 
       const meta = getCurrentItemMeta();
@@ -2302,8 +2313,8 @@
 
       saveSessionLocal();
 
-      // Cek batas Auto-Terminate: 3x pelanggaran berarti ATAU akumulasi keluar layar >= 30 detik
-      if (session.tab_major_violations >= 3 || (session.tab_total_seconds || 0) >= 30.0) {
+      // Cek batas Auto-Terminate: 3x pelanggaran berarti ATAU akumulasi keluar layar >= MAX_AWAY_SECONDS (15 dtk)
+      if (session.tab_major_violations >= 3 || (session.tab_total_seconds || 0) >= SIM_CONFIG.MAX_AWAY_SECONDS) {
         triggerAutoTerminate();
         return;
       }
@@ -2312,31 +2323,51 @@
       showViolationModal(session.tab_major_violations, type, detail, shouldReenter);
     }
 
-    function onLeaveExamFocus() {
+    function onLeaveExamFocus(isVisibilityHidden) {
       if (!session || session.state !== "EXAM") return;
-      if (activeIncidentLock || isAway) return;
 
-      isAway = true;
-      awayStartTime = Date.now();
-      // Lapis 1: Instant Privacy Shield
+      // Pastikan privacy shield & blur selalu aktif begitu layar ditinggalkan
       activatePrivacyShield();
 
-      if (awayWatchInterval) clearInterval(awayWatchInterval);
-      awayWatchInterval = setInterval(() => {
-        if (!isAway || !session || session.state !== "EXAM" || activeIncidentLock) {
-          clearInterval(awayWatchInterval);
-          awayWatchInterval = null;
-          return;
-        }
-        const elapsedAway = (Date.now() - awayStartTime) / 1000;
-        if ((session.tab_total_seconds || 0) + elapsedAway >= 30.0) {
-          registerMajorViolation(
-            "TAB_BLUR",
-            `Keluar layar selama ${elapsedAway.toFixed(1)} detik (batas 30 detik tercapai)`,
-            elapsedAway
-          );
-        }
-      }, 1000);
+      // Untuk window.blur biasa (bukan document.hidden), abaikan transisi fokus < 1200ms saat modal baru muncul
+      if (!isVisibilityHidden && isWarningModalOpen && Date.now() - lastIncidentDebounceMs < 1200) {
+        return;
+      }
+
+      if (awayStartMs === null) {
+        awayStartMs = Date.now();
+      }
+
+      // Interval pemantau ringan setiap 500 ms (aktif terus baik saat modal tertutup maupun terbuka)
+      if (!awayWatchInterval) {
+        awayWatchInterval = setInterval(() => {
+          if (awayStartMs === null || !session || session.state !== "EXAM") {
+            clearInterval(awayWatchInterval);
+            awayWatchInterval = null;
+            return;
+          }
+          const projectedAway = (session.tab_total_seconds || 0) + ((Date.now() - awayStartMs) / 1000);
+          if (projectedAway >= SIM_CONFIG.MAX_AWAY_SECONDS) {
+            const lockedTotal = Math.round(projectedAway * 10) / 10;
+            session.tab_total_seconds = lockedTotal;
+
+            const meta = getCurrentItemMeta();
+            const currentItemId = meta && meta.item ? meta.item.item_id : "UNKNOWN_ITEM";
+            const timeWib = formatWibTimeNow();
+            if (!Array.isArray(session.violation_events)) {
+              session.violation_events = [];
+            }
+            const tag = isWarningModalOpen ? "TAB_SWITCH_WHILE_MODAL" : "TAB_AWAY_LIMIT";
+            session.violation_events.push(
+              `[${timeWib} WIB] | ${currentItemId} | ${tag} (Akumulasi keluar layar mencapai ${lockedTotal} / ${SIM_CONFIG.MAX_AWAY_SECONDS} dtk) — AUTO-TERMINATE`
+            );
+            saveSessionLocal();
+
+            clearAwayState();
+            triggerAutoTerminate();
+          }
+        }, 500);
+      }
     }
 
     function onReturnExamFocus() {
@@ -2345,23 +2376,35 @@
         deactivatePrivacyShield();
         return;
       }
-      if (activeIncidentLock) {
-        clearAwayState();
-        return;
-      }
-      if (!isAway) return;
+      if (awayStartMs === null) return;
 
-      const deltaSec = Math.max(0, (Date.now() - awayStartTime) / 1000);
+      const deltaSec = Math.round(((Date.now() - awayStartMs) / 1000) * 10) / 10;
       clearAwayState();
 
+      // DOUBLE ESCALATION: Siswa nekat pindah tab / aplikasi saat modal peringatan sedang terbuka!
+      if (isWarningModalOpen) {
+        if (deltaSec >= 2.0) {
+          registerMajorViolation(
+            "TAB_SWITCH_WHILE_MODAL",
+            `Pindah tab saat modal terbuka selama ${deltaSec} dtk`,
+            deltaSec,
+            true
+          );
+        }
+        // Modal masih terbuka -> pertahankan #privacy-shield sampai siswa menekan tombol konfirmasi
+        return;
+      }
+
+      // Kondisi normal (isWarningModalOpen === false)
       if (deltaSec < 2.0) {
-        // Gangguan ringan (< 2 detik dan bukan tangkap layar): lepas shield saat fokus kembali
+        // Gangguan ringan (< 2.0 detik): lepas shield saat fokus kembali; kelipatan 3x jadi +1 pelanggaran berarti
         session.tab_minor_violations = (session.tab_minor_violations || 0) + 1;
         if (session.tab_minor_violations % 3 === 0) {
           registerMajorViolation(
             "TAB_BLUR",
             "Pengalihan fokus singkat berulang (akumulasi 3 gangguan ringan)",
-            0
+            0,
+            false
           );
           return;
         }
@@ -2370,29 +2413,48 @@
         return;
       }
 
-      if (deltaSec >= 3.0) {
-        registerMajorViolation(
-          "TAB_BLUR",
-          `Meninggalkan halaman tes selama ${deltaSec.toFixed(1)} detik`,
-          deltaSec
-        );
+      if (deltaSec >= 2.0 && deltaSec < 3.0) {
+        // Akumulasikan durasi ke tab_total_seconds dan catat sebagai gangguan ringan
+        session.tab_total_seconds = Math.round(((session.tab_total_seconds || 0) + deltaSec) * 10) / 10;
+        session.tab_minor_violations = (session.tab_minor_violations || 0) + 1;
+        saveSessionLocal();
+
+        if (session.tab_total_seconds >= SIM_CONFIG.MAX_AWAY_SECONDS) {
+          const meta = getCurrentItemMeta();
+          const currentItemId = meta && meta.item ? meta.item.item_id : "UNKNOWN_ITEM";
+          const timeWib = formatWibTimeNow();
+          if (!Array.isArray(session.violation_events)) {
+            session.violation_events = [];
+          }
+          session.violation_events.push(
+            `[${timeWib} WIB] | ${currentItemId} | TAB_AWAY_LIMIT (Akumulasi keluar layar mencapai ${session.tab_total_seconds} / ${SIM_CONFIG.MAX_AWAY_SECONDS} dtk) — AUTO-TERMINATE`
+          );
+          saveSessionLocal();
+          triggerAutoTerminate();
+          return;
+        }
+
+        if (session.tab_minor_violations % 3 === 0) {
+          registerMajorViolation(
+            "TAB_BLUR",
+            "Pengalihan fokus singkat berulang (akumulasi 3 gangguan ringan)",
+            0,
+            false
+          );
+          return;
+        }
+
+        deactivatePrivacyShield();
         return;
       }
 
-      // Durasi 2.0 - 2.99 detik: akumulasikan ke tab_total_seconds
-      session.tab_total_seconds = Number(((session.tab_total_seconds || 0) + deltaSec).toFixed(1));
-      saveSessionLocal();
-
-      if (session.tab_total_seconds >= 30.0) {
-        registerMajorViolation(
-          "TAB_BLUR",
-          `Akumulasi keluar layar mencapai ${session.tab_total_seconds.toFixed(1)} detik`,
-          0
-        );
-        return;
-      }
-
-      deactivatePrivacyShield();
+      // deltaSec >= 3.0 detik -> langsung pelanggaran berarti
+      registerMajorViolation(
+        "TAB_BLUR",
+        `Meninggalkan layar selama ${deltaSec} dtk`,
+        deltaSec,
+        false
+      );
     }
 
     function handleFullscreenChange() {
@@ -2402,7 +2464,8 @@
       }
 
       if (!session || session.state !== "EXAM") return;
-      if (!wasFullscreenEntered || isIntentionalExitFullscreen || activeIncidentLock) return;
+      if (!wasFullscreenEntered || isIntentionalExitFullscreen || isWarningModalOpen) return;
+      if (Date.now() - lastIncidentDebounceMs < 1200) return;
 
       // Lapis 1: Instant Privacy Shield segera saat keluar layar penuh
       activatePrivacyShield();
@@ -2412,12 +2475,22 @@
       fullscreenExitTimer = setTimeout(() => {
         fullscreenExitTimer = null;
         if (!session || session.state !== "EXAM") return;
-        if (!wasFullscreenEntered || isIntentionalExitFullscreen || isAway || isInFullscreen() || activeIncidentLock) return;
+        if (
+          !wasFullscreenEntered ||
+          isIntentionalExitFullscreen ||
+          awayStartMs !== null ||
+          isInFullscreen() ||
+          isWarningModalOpen ||
+          Date.now() - lastIncidentDebounceMs < 1200
+        ) {
+          return;
+        }
 
         registerMajorViolation(
           "EXIT_FULLSCREEN",
           "Keluar dari mode Layar Penuh (Esc/F11)",
-          3.0
+          3.0,
+          false
         );
       }, 180);
     }
@@ -2434,6 +2507,8 @@
       const closeBtn = document.getElementById("btn-close-violation");
 
       const isScreenshot = type === "SCREENSHOT";
+      const isModalEscape = type === "TAB_SWITCH_WHILE_MODAL";
+      const maxAway = SIM_CONFIG.MAX_AWAY_SECONDS;
 
       if (majorCount === 1) {
         card.className = "bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border-t-8 border-amber-400";
@@ -2450,10 +2525,12 @@
         icon.className = "w-11 h-11 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center flex-shrink-0";
         title.textContent = isScreenshot
           ? "Peringatan Terakhir — Tangkap Layar (2/3)"
-          : "Peringatan Terakhir (2/3)";
+          : isModalEscape
+            ? "Peringatan Terakhir — Pindah Tab (2/3)"
+            : "Peringatan Terakhir (2/3)";
         body.textContent = isScreenshot
-          ? `${detailText}. Pelanggaran berikutnya (atau akumulasi keluar layar >= 30 detik) akan menghentikan sesimu secara otomatis (Diskualifikasi Permanen)!`
-          : `${detailText}. Pelanggaran berikutnya atau akumulasi keluar layar >= 30 detik akan menghentikan sesimu secara otomatis (Diskualifikasi Permanen)!`;
+          ? `${detailText}. Pelanggaran berikutnya atau akumulasi keluar layar >= ${maxAway} detik akan menghentikan sesimu secara otomatis (Diskualifikasi Permanen)!`
+          : `${detailText}. Pelanggaran berikutnya atau akumulasi keluar layar >= ${maxAway} detik akan menghentikan sesimu secara otomatis (Diskualifikasi Permanen)!`;
         closeBtn.className = "mt-6 w-full py-3 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow transition cursor-pointer";
       }
 
@@ -2461,23 +2538,20 @@
         ? "Saya Mengerti, Kembali ke Layar Penuh"
         : "Saya Mengerti, Lanjutkan";
 
-      meta.textContent = `Pelanggaran berarti: ${majorCount}/3 • Screenshot: ${session.screenshot_violations || 0}x • Keluar layar: ${(session.tab_total_seconds || 0).toFixed(1)} / 30.0 dtk`;
+      meta.textContent = `Pelanggaran berarti: ${majorCount}/3 • Screenshot: ${session.screenshot_violations || 0}x • Akumulasi keluar layar: ${(session.tab_total_seconds || 0).toFixed(1)} / ${maxAway} detik`;
       modal.classList.remove("hidden");
     }
 
     document.getElementById("btn-close-violation").addEventListener("click", () => {
       document.getElementById("modal-violation").classList.add("hidden");
       deactivatePrivacyShield();
+      isWarningModalOpen = false;
+      needReenterFullscreenOnClose = false;
+      lastIncidentDebounceMs = Date.now();
 
-      if ((needReenterFullscreenOnClose || wasFullscreenEntered) && !isInFullscreen()) {
+      if (!isInFullscreen()) {
         requestFullscreenGraceful();
       }
-      needReenterFullscreenOnClose = false;
-
-      // Buka kunci insiden setelah jeda 400ms agar transisi fokus/fullscreen tidak memicu penalti ganda
-      setTimeout(() => {
-        activeIncidentLock = false;
-      }, 400);
     });
 
     function detectScreenshotShortcut(e) {
@@ -2519,7 +2593,8 @@
       registerMajorViolation(
         "SCREENSHOT",
         `Percobaan tangkap layar (${labelTombol})`,
-        0
+        0,
+        false
       );
       return true;
     }
@@ -2550,14 +2625,14 @@
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
-        onLeaveExamFocus();
+        onLeaveExamFocus(true);
       } else {
         onReturnExamFocus();
       }
     });
 
     window.addEventListener("blur", () => {
-      onLeaveExamFocus();
+      onLeaveExamFocus(false);
     });
 
     window.addEventListener("focus", () => {
@@ -2701,7 +2776,8 @@
       clearAwayState();
       hideFullscreenReadyGate();
       deactivatePrivacyShield();
-      activeIncidentLock = false;
+      isWarningModalOpen = false;
+      lastIncidentDebounceMs = 0;
       document.getElementById("modal-violation").classList.add("hidden");
 
       session.status_sesi_web = finalStatus;
@@ -2871,7 +2947,8 @@
       hideFullscreenReadyGate();
       deactivatePrivacyShield();
       wasFullscreenEntered = false;
-      activeIncidentLock = false;
+      lastIncidentDebounceMs = 0;
+      isWarningModalOpen = false;
       lastScreenshotTriggerMs = 0;
       try {
         localStorage.removeItem(SIM_CONFIG.STORAGE_KEY);
