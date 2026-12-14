@@ -687,6 +687,35 @@
   </main>
 
   <!-- ======================================================================
+       OVERLAY PERSIAPAN LAYAR PENUH (FULLSCREEN READY GATE — ANTI GESTURE EXPIRY)
+       ====================================================================== -->
+  <div id="fullscreen-ready-gate" class="fixed inset-0 bg-slate-900/95 z-[9990] hidden flex items-center justify-center p-6">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-7 sm:p-8 text-center border border-slate-200 fade-in">
+      <div class="w-16 h-16 rounded-2xl bg-blue-50 border border-blue-200 text-blue-700 flex items-center justify-center mx-auto mb-5">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+        </svg>
+      </div>
+      <h2 id="fs-gate-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+        Verifikasi Berhasil — Siap Memulai Tes
+      </h2>
+      <p id="fs-gate-desc" class="mt-3 text-sm text-slate-600 leading-relaxed">
+        Klik tombol di bawah ini untuk langsung mengaktifkan mode Layar Penuh dan memulai hitungan waktu soal.
+      </p>
+      <button
+        id="btn-enter-fullscreen-start"
+        type="button"
+        class="mt-6 w-full py-3.5 px-6 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-700/25 transition flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+        </svg>
+        <span id="btn-enter-fullscreen-label">Masuk Layar Penuh &amp; Mulai Soal</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================
        OVERLAY LAYAR PELINDUNG INSTAN (PRIVACY SHIELD ANTI-SCREENSHOT)
        ====================================================================== -->
   <div id="privacy-shield" class="fixed inset-0 bg-slate-950/95 z-[9998] hidden flex items-center justify-center p-6 text-center text-white">
@@ -1224,6 +1253,7 @@
     let needReenterFullscreenOnClose = false;
     let wasFullscreenEntered = false;
     let activeIncidentLock = false;
+    let isFullscreenReadyGateOpen = false;
     let lastScreenshotTriggerMs = 0;
     let pendingMathElement = null;
     let mathRetryTimer = null;
@@ -1254,6 +1284,16 @@
       return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
     }
 
+    function supportsFullscreenApi() {
+      const el = document.documentElement;
+      const hasMethod = !!(el && (el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen));
+      const enabledFlag =
+        document.fullscreenEnabled !== false &&
+        document.webkitFullscreenEnabled !== false &&
+        document.msFullscreenEnabled !== false;
+      return hasMethod && enabledFlag;
+    }
+
     function requestFullscreenGraceful() {
       try {
         const el = document.documentElement;
@@ -1265,6 +1305,8 @@
                 wasFullscreenEntered = true;
               })
               .catch(() => {});
+          } else if (isInFullscreen()) {
+            wasFullscreenEntered = true;
           }
         } else if (el.webkitRequestFullscreen) {
           const maybePromise = el.webkitRequestFullscreen();
@@ -1274,11 +1316,50 @@
                 wasFullscreenEntered = true;
               })
               .catch(() => {});
+          } else {
+            setTimeout(() => {
+              if (isInFullscreen()) wasFullscreenEntered = true;
+            }, 150);
           }
         } else if (el.msRequestFullscreen) {
           el.msRequestFullscreen();
+          setTimeout(() => {
+            if (isInFullscreen()) wasFullscreenEntered = true;
+          }, 150);
         }
       } catch (e) {}
+    }
+
+    function showFullscreenReadyGate(isResumeMode) {
+      const gate = document.getElementById("fullscreen-ready-gate");
+      const titleEl = document.getElementById("fs-gate-title");
+      const descEl = document.getElementById("fs-gate-desc");
+      const btnLabelEl = document.getElementById("btn-enter-fullscreen-label");
+      const card = document.getElementById("exam-question-card");
+      if (!gate || !session) return;
+
+      const namaText = session.nama_siswa || "Peserta";
+      const kelasText = session.asal_kelas || "-";
+
+      if (isResumeMode) {
+        titleEl.textContent = "Sesi Ujian Dilanjutkan";
+        descEl.innerHTML = `Halo, <strong class="text-slate-900">${namaText}</strong> (${kelasText}). Klik tombol di bawah ini untuk kembali mengaktifkan mode Layar Penuh dan melanjutkan pengerjaan soal.`;
+        btnLabelEl.textContent = "Kembali ke Layar Penuh & Lanjutkan Ujian";
+        if (card) card.classList.add("exam-shield-blur");
+      } else {
+        titleEl.textContent = "Verifikasi Berhasil — Siap Memulai Tes";
+        descEl.innerHTML = `Identitas terverifikasi atas nama <strong class="text-slate-900">${namaText}</strong> (${kelasText}). Klik tombol di bawah ini untuk langsung mengaktifkan mode Layar Penuh dan memulai hitungan waktu soal.`;
+        btnLabelEl.textContent = "Masuk Layar Penuh & Mulai Soal";
+      }
+
+      isFullscreenReadyGateOpen = true;
+      gate.classList.remove("hidden");
+    }
+
+    function hideFullscreenReadyGate() {
+      const gate = document.getElementById("fullscreen-ready-gate");
+      isFullscreenReadyGateOpen = false;
+      if (gate) gate.classList.add("hidden");
     }
 
     function activatePrivacyShield() {
@@ -1292,7 +1373,7 @@
       const shield = document.getElementById("privacy-shield");
       const card = document.getElementById("exam-question-card");
       if (shield) shield.classList.add("hidden");
-      if (card) {
+      if (card && !isFullscreenReadyGateOpen) {
         card.classList.remove("exam-shield-blur");
         card.classList.remove("exam-privacy-blur");
       }
@@ -1583,7 +1664,7 @@
           slotOrders: plan.slotOrders,
           optionOrders: plan.optionOrders,
           rowOrders: plan.rowOrders,
-          state: "EXAM",
+          state: "READY_GATE",
           subtestIdx: 0,
           slotIdx: 0,
           tier: "INTI",
@@ -1609,9 +1690,9 @@
 
         saveSessionLocal();
         setStartButtonLoading(false);
-        requestFullscreenGraceful();
         startAutosaveLoop();
-        enterCurrentItem(false);
+        // Tampilkan Fullscreen Ready Gate dulu (JANGAN panggil requestFullscreen atau timer di dalam callback fetch)
+        showFullscreenReadyGate(false);
       } catch (err) {
         console.error("Gagal start_session:", err);
         showLoginServerError(
@@ -1625,14 +1706,27 @@
     document.getElementById("btn-recheck-gate").addEventListener("click", checkGateOnStartup);
     document.getElementById("btn-reload-gate").addEventListener("click", checkGateOnStartup);
 
-    ["input-nama", "input-kode", "input-token"].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.addEventListener("keydown", e => {
-          if (e.key === "Enter") {
-            handleStartTest();
-          }
-        });
+    // Handler klik lokal murni tanpa fetch -> User Gesture 100% valid di milidetik ke-0!
+    document.getElementById("btn-enter-fullscreen-start").addEventListener("click", () => {
+      // Baris pertama wajib sinkron memicu Fullscreen API
+      requestFullscreenGraceful();
+
+      hideFullscreenReadyGate();
+      if (!session) return;
+
+      if (session.state === "READY_GATE") {
+        session.state = "EXAM";
+        session.startedAtMs = Date.now();
+        saveSessionLocal();
+        startAutosaveLoop();
+        enterCurrentItem(false);
+        return;
+      }
+
+      if (session.state === "EXAM") {
+        if (!activeIncidentLock) {
+          deactivatePrivacyShield();
+        }
       }
     });
 
@@ -2605,6 +2699,7 @@
 
       stopAllTimers();
       clearAwayState();
+      hideFullscreenReadyGate();
       deactivatePrivacyShield();
       activeIncidentLock = false;
       document.getElementById("modal-violation").classList.add("hidden");
@@ -2773,6 +2868,7 @@
       closeResetConfirmModal();
       stopAllTimers();
       clearAwayState();
+      hideFullscreenReadyGate();
       deactivatePrivacyShield();
       wasFullscreenEntered = false;
       activeIncidentLock = false;
@@ -2811,7 +2907,7 @@
     function startAutosaveLoop() {
       if (autosaveInterval) clearInterval(autosaveInterval);
       autosaveInterval = setInterval(() => {
-        if (session && (session.state === "EXAM" || session.state === "TRANSITION")) {
+        if (session && (session.state === "READY_GATE" || session.state === "EXAM" || session.state === "TRANSITION")) {
           saveSessionLocal();
         }
       }, 2000);
@@ -2824,16 +2920,23 @@
       const saved = loadSessionLocal();
 
       // CEK 1 (PRIORITAS UTAMA — GATE-ONLY LOCK):
-      // Jika ada sesi aktif (EXAM / TRANSITION), langsung Direct Resume TANPA memanggil check_gate!
-      if (saved && (saved.state === "EXAM" || saved.state === "TRANSITION")) {
+      // Jika ada sesi aktif (READY_GATE / EXAM / TRANSITION), langsung Direct Resume TANPA memanggil check_gate!
+      if (saved && (saved.state === "READY_GATE" || saved.state === "EXAM" || saved.state === "TRANSITION")) {
         session = saved;
         startAutosaveLoop();
-        if (session.state === "TRANSITION") {
+        if (session.state === "READY_GATE") {
+          showView("view-entry");
+          showFullscreenReadyGate(false);
+        } else if (session.state === "TRANSITION") {
           const prevIdx = Math.max(0, session.subtestIdx - 1);
           const prevCode = session.subtestOrder[prevIdx];
           enterTransitionView(SUBTEST_BANK[prevCode] ? SUBTEST_BANK[prevCode].name : "");
         } else {
           enterCurrentItem(true);
+          // Pengaman otomatis saat F5 / Refresh: jika browser mendukung Fullscreen & belum fullscreen, kunci dibalik Ready Gate
+          if (supportsFullscreenApi() && !isInFullscreen()) {
+            showFullscreenReadyGate(true);
+          }
         }
         return;
       }
