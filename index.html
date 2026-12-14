@@ -68,6 +68,27 @@
       -webkit-user-select: none;
     }
 
+    /* Proteksi anti-salin pada kontainer soal & opsi, kecuali elemen input isian */
+    #view-exam,
+    #question-stem,
+    #question-input-area {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #view-exam input,
+    #view-exam textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Proteksi anti-cetak & anti-Save as PDF */
+    @media print {
+      body {
+        display: none !important;
+      }
+    }
+
     /* Animasi berkedip tegas untuk timer <= 10 detik */
     @keyframes timerBlink {
       0%, 100% {
@@ -99,6 +120,13 @@
       filter: blur(10px);
       pointer-events: none;
       transition: filter 0.15s ease;
+    }
+
+    /* Blur perisai instan saat percobaan tangkap layar / kehilangan fokus (v2.4) */
+    .exam-shield-blur {
+      filter: blur(20px);
+      pointer-events: none;
+      transition: filter 0.05s linear;
     }
 
     /* Transisi lembut antar layar */
@@ -276,14 +304,14 @@
 
             <div id="kode-field-wrapper" class="sm:col-span-2">
               <label for="input-kode" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                Kode Verifikasi (NIS / 4 Digit Akhir No. HP) <span class="text-red-500">*</span>
+                Kode Verifikasi <span class="text-red-500">*</span>
               </label>
               <input
                 type="text"
                 id="input-kode"
                 autocomplete="off"
                 spellcheck="false"
-                placeholder="Contoh kode demo: 0001 atau 9999"
+                placeholder="Masukkan Kode Verifikasi (Demo: 0001)"
                 class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
               />
               <p id="err-kode" class="hidden mt-1.5 text-xs font-semibold text-red-600"></p>
@@ -327,7 +355,11 @@
               </li>
               <li class="flex items-start gap-2.5">
                 <span class="font-bold text-red-600 mt-0.5">4.</span>
-                <span>Dilarang berpindah tab/aplikasi atau keluar layar ujian (termasuk menekan <strong>Esc</strong> dari layar penuh): pelanggaran memicu Peringatan 1/3 dan 2/3; pelanggaran ke-3 atau akumulasi <strong>&ge; 30 detik</strong> akan menghentikan tes secara otomatis (<strong>AUTO-TERMINATE / TIDAK VALID</strong>).</span>
+                <span>Dilarang mengambil tangkapan layar (<em>screenshot</em>), membuka Snipping Tool, mencetak halaman, atau keluar dari layar penuh (<strong>Esc</strong> / pindah tab). Percobaan tangkap layar langsung mengaburkan soal dan dicatat sebagai <strong>1 kali pelanggaran berarti</strong>.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="font-bold text-red-600 mt-0.5">5.</span>
+                <span>Batas maksimal <strong>3 kali pelanggaran</strong> (atau akumulasi keluar layar <strong>30 detik atau lebih</strong>) menghentikan ujian secara otomatis (<strong>Diskualifikasi</strong>) dan <strong>peserta tidak dapat mengulang ujian</strong>.</span>
               </li>
             </ul>
           </div>
@@ -576,7 +608,7 @@
       </div>
     </section>
 
-    <!-- 6. LAYAR TERMINASI OTOMATIS (AUTO-TERMINATE + JARING PENGAMAN OFFLINE) -->
+    <!-- 6. LAYAR TERMINASI OTOMATIS (DISKUALIFIKASI PERMANEN + JARING PENGAMAN OFFLINE) -->
     <section id="view-terminated" class="hidden w-full max-w-xl fade-in">
       <div class="bg-white rounded-2xl shadow-xl border-2 border-red-600 overflow-hidden">
         <div class="bg-red-600 px-6 py-4 flex items-center justify-center gap-2 text-white">
@@ -584,13 +616,13 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
           </svg>
           <span class="font-extrabold tracking-wide text-sm sm:text-base uppercase">
-            SESI DIHENTIKAN OTOMATIS (TIDAK VALID)
+            SESI DIHENTIKAN OTOMATIS (DISKUALIFIKASI)
           </span>
         </div>
 
         <div class="p-8 sm:p-10 text-center">
           <p class="text-sm sm:text-base font-semibold text-red-700 leading-relaxed">
-            SESI DIHENTIKAN OTOMATIS (TIDAK VALID) — Sistem mendeteksi pelanggaran fokus layar mencapai batas maksimal. Laporan sesi telah dikirim ke Tim Akademik untuk tindak lanjut.
+            Sistem mendeteksi pelanggaran integritas (keluar layar atau percobaan tangkap layar) mencapai batas maksimal. Sesuai tata tertib Placement Test, peserta yang terkena penghentian otomatis tidak dapat mengulang ujian. Seluruh catatan pelanggaran telah dikirim ke Tim Akademik.
           </p>
 
           <div class="mt-6 rounded-xl bg-red-50 border border-red-200 p-4 text-xs text-red-900 space-y-1.5 text-left">
@@ -655,20 +687,25 @@
   </main>
 
   <!-- ======================================================================
-       FOOTER RESMI (PERSIS 9pt DI KIRI)
+       OVERLAY LAYAR PELINDUNG INSTAN (PRIVACY SHIELD ANTI-SCREENSHOT)
        ====================================================================== -->
-  <footer class="bg-white border-t border-slate-200 mt-auto">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
-      <p class="text-slate-500" style="font-size: 9pt;">
-        Copyright © 2026 Brain Academy Bogor Permata. All rights reserved.
+  <div id="privacy-shield" class="fixed inset-0 bg-slate-950/95 z-[9998] hidden flex items-center justify-center p-6 text-center text-white">
+    <div class="max-w-lg space-y-4">
+      <div class="w-16 h-16 rounded-2xl bg-red-600/20 border border-red-500/50 text-red-400 flex items-center justify-center mx-auto">
+        <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+        </svg>
+      </div>
+      <p class="text-base sm:text-lg font-extrabold tracking-wide leading-relaxed text-white">
+        KONTEN SOAL DISEMBUNYIKAN — Fokus layar terdeteksi hilang atau percobaan tangkap layar terdeteksi.
       </p>
     </div>
-  </footer>
+  </div>
 
   <!-- ======================================================================
        MODAL PERINGATAN PELANGGARAN FOKUS LAYAR (PROCTORING PROGRESIF)
        ====================================================================== -->
-  <div id="modal-violation" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-violation" class="hidden fixed inset-0 z-[9999] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div id="modal-violation-card" class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border-t-8 border-amber-400">
       <div class="p-6 sm:p-7">
         <div class="flex items-start gap-3.5">
@@ -768,7 +805,9 @@
               slot_id: "SIM-PU-01",
               lapis: "INTI",
               format: "PG_5",
-              t_min: 12,
+              t_min: 7,
+              soft_lock: 5,
+              exemptRapidIfCorrect: false,
               t_soft: 55,
               t_hard: 80,
               shuffleOptions: true,
@@ -792,7 +831,9 @@
               slot_id: "SIM-PU-01",
               lapis: "DOWN",
               format: "PG_5",
-              t_min: 7,
+              t_min: 3,
+              soft_lock: 3,
+              exemptRapidIfCorrect: false,
               t_soft: 45,
               t_hard: 45,
               shuffleOptions: true,
@@ -826,7 +867,9 @@
               slot_id: "SIM-PK-01",
               lapis: "INTI",
               format: "PG_PQ_4",
-              t_min: 12,
+              t_min: 6,
+              soft_lock: 5,
+              exemptRapidIfCorrect: false,
               t_soft: 65,
               t_hard: 90,
               shuffleOptions: false,
@@ -865,7 +908,9 @@
               slot_id: "SIM-PK-01",
               lapis: "DOWN",
               format: "ISIAN_ANGKA",
-              t_min: 6,
+              t_min: 3,
+              soft_lock: 3,
+              exemptRapidIfCorrect: true,
               t_soft: 45,
               t_hard: 45,
               shuffleOptions: false,
@@ -893,7 +938,9 @@
               slot_id: "SIM-PBM-01",
               lapis: "INTI",
               format: "PGK_TABEL",
-              t_min: 15,
+              t_min: 12,
+              soft_lock: 5,
+              exemptRapidIfCorrect: false,
               t_soft: 85,
               t_hard: 115,
               shuffleRows: true,
@@ -924,7 +971,9 @@
               slot_id: "SIM-PBM-01",
               lapis: "DOWN",
               format: "ISIAN_KATA",
-              t_min: 6,
+              t_min: 3,
+              soft_lock: 3,
+              exemptRapidIfCorrect: true,
               t_soft: 45,
               t_hard: 45,
               shuffleOptions: false,
@@ -1142,12 +1191,9 @@
             .join("-");
         }
         case "ISIAN_ANGKA":
-          return String(rawInput).trim().replace(/\s+/g, "");
         case "ISIAN_KATA":
-          return String(rawInput)
-            .trim()
-            .toLowerCase()
-            .replace(/[^a-z0-9]/g, "");
+          // Format Ketat (Strict Exact Match): gunakan nilai mentah apa adanya tanpa trim/toLowerCase/parseInt
+          return String(rawInput);
         default:
           return String(rawInput).trim();
       }
@@ -1176,11 +1222,32 @@
     let fullscreenExitTimer = null;
     let isIntentionalExitFullscreen = false;
     let needReenterFullscreenOnClose = false;
+    let wasFullscreenEntered = false;
+    let activeIncidentLock = false;
+    let lastScreenshotTriggerMs = 0;
     let pendingMathElement = null;
     let mathRetryTimer = null;
 
     function sleep(ms) {
       return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function formatWibTimeNow() {
+      try {
+        return new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Jakarta",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        }).format(new Date());
+      } catch (e) {
+        const wib = new Date(Date.now() + 7 * 60 * 60 * 1000);
+        const hh = String(wib.getUTCHours()).padStart(2, "0");
+        const mm = String(wib.getUTCMinutes()).padStart(2, "0");
+        const ss = String(wib.getUTCSeconds()).padStart(2, "0");
+        return `${hh}:${mm}:${ss}`;
+      }
     }
 
     function isInFullscreen() {
@@ -1191,13 +1258,44 @@
       try {
         const el = document.documentElement;
         if (el.requestFullscreen) {
-          el.requestFullscreen().catch(() => {});
+          const maybePromise = el.requestFullscreen();
+          if (maybePromise && typeof maybePromise.then === "function") {
+            maybePromise
+              .then(() => {
+                wasFullscreenEntered = true;
+              })
+              .catch(() => {});
+          }
         } else if (el.webkitRequestFullscreen) {
-          el.webkitRequestFullscreen();
+          const maybePromise = el.webkitRequestFullscreen();
+          if (maybePromise && typeof maybePromise.then === "function") {
+            maybePromise
+              .then(() => {
+                wasFullscreenEntered = true;
+              })
+              .catch(() => {});
+          }
         } else if (el.msRequestFullscreen) {
           el.msRequestFullscreen();
         }
       } catch (e) {}
+    }
+
+    function activatePrivacyShield() {
+      const shield = document.getElementById("privacy-shield");
+      const card = document.getElementById("exam-question-card");
+      if (shield) shield.classList.remove("hidden");
+      if (card) card.classList.add("exam-shield-blur");
+    }
+
+    function deactivatePrivacyShield() {
+      const shield = document.getElementById("privacy-shield");
+      const card = document.getElementById("exam-question-card");
+      if (shield) shield.classList.add("hidden");
+      if (card) {
+        card.classList.remove("exam-shield-blur");
+        card.classList.remove("exam-privacy-blur");
+      }
     }
 
     function saveSessionLocal() {
@@ -1490,16 +1588,24 @@
           slotIdx: 0,
           tier: "INTI",
           startedAtMs: Date.now(),
+          questionStartMs: null,
+          deadlineMs: null,
           itemElapsedSec: 0,
           tab_major_violations: 0,
           tab_minor_violations: 0,
           tab_total_seconds: 0,
+          screenshot_violations: 0,
+          violation_events: [],
           status_sesi_web: "IN_PROGRESS",
           logs: [],
           serverSynced: false,
           pendingSubmit: false,
           pendingPayload: null
         };
+
+        wasFullscreenEntered = false;
+        activeIncidentLock = false;
+        lastScreenshotTriggerMs = 0;
 
         saveSessionLocal();
         setStartButtonLoading(false);
@@ -1587,15 +1693,24 @@
         return item.rows.every(r => currentInputDraft[r.id] === "B" || currentInputDraft[r.id] === "S");
       }
       if (item.format === "ISIAN_ANGKA" || item.format === "ISIAN_KATA") {
-        return canonicalizeAnswer(item, currentInputDraft).length > 0;
+        return typeof currentInputDraft === "string" && currentInputDraft.length > 0;
       }
       return false;
     }
 
+    function getCurrentItemElapsedSec(item) {
+      if (!session || !item) return 0;
+      if (typeof session.questionStartMs === "number" && session.questionStartMs > 0) {
+        return Math.min(item.t_hard, Math.max(0, (Date.now() - session.questionStartMs) / 1000));
+      }
+      return Math.min(item.t_hard, Math.max(0, Number(session.itemElapsedSec) || 0));
+    }
+
     function updateActionButtonsState(item) {
-      const elapsed = session ? session.itemElapsedSec : 0;
-      const softRemain = Math.ceil(SIM_CONFIG.SOFT_LOCK_SECONDS - elapsed);
-      const softLocked = elapsed < SIM_CONFIG.SOFT_LOCK_SECONDS;
+      const elapsed = getCurrentItemElapsedSec(item);
+      const softLockSec = typeof item.soft_lock === "number" ? item.soft_lock : SIM_CONFIG.SOFT_LOCK_SECONDS;
+      const softRemain = Math.ceil(softLockSec - elapsed);
+      const softLocked = elapsed < softLockSec;
 
       const softBadge = document.getElementById("soft-lock-badge");
       const submitBtn = document.getElementById("btn-submit-item");
@@ -1649,8 +1764,22 @@
 
       const { subObj, item, totalSlots } = meta;
       session.state = "EXAM";
-      if (!isResume) {
-        session.itemElapsedSec = 0;
+      session.screenshot_violations = session.screenshot_violations || 0;
+      if (!Array.isArray(session.violation_events)) {
+        session.violation_events = [];
+      }
+
+      // Timer berbasis timestamp anti-beku (disimpan di localStorage)
+      const nowMs = Date.now();
+      if (!isResume || typeof session.questionStartMs !== "number" || typeof session.deadlineMs !== "number") {
+        if (isResume && typeof session.itemElapsedSec === "number" && session.itemElapsedSec > 0) {
+          session.questionStartMs = nowMs - Math.round(session.itemElapsedSec * 1000);
+          session.deadlineMs = session.questionStartMs + item.t_hard * 1000;
+        } else {
+          session.questionStartMs = nowMs;
+          session.deadlineMs = nowMs + item.t_hard * 1000;
+          session.itemElapsedSec = 0;
+        }
       }
 
       // Reset draft input sesuai format
@@ -1680,21 +1809,24 @@
       // Render Input Area sesuai format soal
       renderQuestionInputArea(item);
 
-      // Tampilkan layar soal & hilangkan blur jika tidak sedang melanggar
+      // Tampilkan layar soal & hilangkan blur jika tidak sedang dalam insiden pelanggaran
       showView("view-exam");
-      document.getElementById("exam-question-card").classList.remove("exam-privacy-blur");
+      if (!activeIncidentLock) {
+        deactivatePrivacyShield();
+      }
 
       // Render MathJax dengan antrean auto-retry
       typesetMath(document.getElementById("exam-question-card"), 0);
 
-      // Jalankan timer per butir soal (presisi 0.1 detik)
-      let lastTickMs = Date.now();
-      const initialRemaining = Math.max(0, item.t_hard - session.itemElapsedSec);
-      updateTimerUI(initialRemaining);
+      // Jalankan timer per butir soal berbasis timestamp (tidak membeku saat tab diminimalkan)
+      const initialRemainingMs = Math.max(0, session.deadlineMs - Date.now());
+      const initialRemainingSec = Math.max(0, Math.ceil(initialRemainingMs / 1000));
+      session.itemElapsedSec = getCurrentItemElapsedSec(item);
+      updateTimerUI(initialRemainingSec);
       updateActionButtonsState(item);
       saveSessionLocal();
 
-      if (initialRemaining <= 0) {
+      if (initialRemainingMs <= 0) {
         submitCurrentItem("TIMEOUT");
         return;
       }
@@ -1702,16 +1834,15 @@
       itemTimerInterval = setInterval(() => {
         if (!session || session.state !== "EXAM" || isSubmittingItem) return;
         const now = Date.now();
-        const dt = (now - lastTickMs) / 1000;
-        lastTickMs = now;
+        const remainingMs = Math.max(0, session.deadlineMs - now);
+        const remainingSec = Math.max(0, Math.ceil(remainingMs / 1000));
 
-        session.itemElapsedSec = Math.min(item.t_hard, session.itemElapsedSec + dt);
-        const remaining = Math.max(0, item.t_hard - session.itemElapsedSec);
+        session.itemElapsedSec = Math.min(item.t_hard, Math.max(0, (now - session.questionStartMs) / 1000));
 
-        updateTimerUI(remaining);
+        updateTimerUI(remainingSec);
         updateActionButtonsState(item);
 
-        if (remaining <= 0) {
+        if (remainingMs <= 0) {
           stopItemTimer();
           submitCurrentItem("TIMEOUT");
         }
@@ -1819,6 +1950,11 @@
           });
         });
       } else if (item.format === "ISIAN_ANGKA" || item.format === "ISIAN_KATA") {
+        const strictWarning =
+          item.format === "ISIAN_ANGKA"
+            ? "Format Ketat: Ketik HANYA bilangan bulat tanpa spasi, tanpa angka nol di depan, dan tanpa tanda baca/satuan. Format tidak sesuai dinilai SALAH."
+            : "Format Ketat: Ketik HANYA 1 kata baku dengan HURUF KECIL semua, tanpa spasi dan tanpa tanda baca. Format tidak sesuai dinilai SALAH.";
+
         const box = document.createElement("div");
         box.className = "rounded-xl bg-blue-50/50 border border-blue-200 p-5";
         box.innerHTML = `
@@ -1829,17 +1965,23 @@
             type="text"
             id="short-answer-input"
             autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
             spellcheck="false"
             inputmode="${item.format === "ISIAN_ANGKA" ? "numeric" : "text"}"
             placeholder="${item.placeholder || "Ketik jawabanmu di sini..."}"
             class="w-full sm:max-w-md px-4 py-3 rounded-xl border-2 border-slate-300 bg-white text-slate-900 font-semibold text-base focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-600 transition select-text"
           />
+          <p class="mt-2.5 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 leading-relaxed">
+            ${strictWarning}
+          </p>
         `;
         area.appendChild(box);
 
         const inp = document.getElementById("short-answer-input");
         inp.addEventListener("input", () => {
-          currentInputDraft = inp.value;
+          // Simpan nilai mentah apa adanya (Strict Exact Match)
+          currentInputDraft = String(inp.value);
           updateActionButtonsState(item);
         });
         inp.addEventListener("keydown", e => {
@@ -1870,19 +2012,30 @@
 
       const { item, totalSlots } = meta;
 
+      const elapsedFromTimestamp = getCurrentItemElapsedSec(item);
       const waktuAktual =
         statusRespon === "TIMEOUT"
           ? Number(item.t_hard.toFixed(1))
-          : Number(Math.min(item.t_hard, Math.max(0.1, session.itemElapsedSec)).toFixed(1));
+          : Number(Math.min(item.t_hard, Math.max(0.1, elapsedFromTimestamp)).toFixed(1));
 
+      // Untuk ISIAN_ANGKA & ISIAN_KATA, canonicalizeAnswer mengembalikan String mentah apa adanya (Strict Exact Match)
       const jawabanKanonik =
         statusRespon === "ANSWERED" ? canonicalizeAnswer(item, currentInputDraft) : "";
 
-      const flagRapid =
-        statusRespon === "ANSWERED" && waktuAktual < item.t_min ? 1 : 0;
+      const isMatch =
+        statusRespon === "ANSWERED" && item.answerHash
+          ? await verifyAnswerHash(item, jawabanKanonik)
+          : false;
 
-      // Rekam log butir ini
+      let flagRapid =
+        statusRespon === "ANSWERED" && waktuAktual < item.t_min ? 1 : 0;
+      if (item.exemptRapidIfCorrect && isMatch) {
+        flagRapid = 0;
+      }
+
+      // Rekam log butir ini (sertakan item_id secara eksplisit)
       session.logs.push({
+        item_id: item.item_id,
         subtes: item.subtes,
         slot_id: item.slot_id,
         lapis: item.lapis,
@@ -1896,7 +2049,6 @@
       let goToDown = false;
       if (item.lapis === "INTI") {
         if (statusRespon === "ANSWERED" && flagRapid === 0) {
-          const isMatch = await verifyAnswerHash(item, jawabanKanonik);
           goToDown = !isMatch;
         } else {
           // TIMEOUT, BELUM_PAHAM, atau Suspected Rapid Guess -> turun ke Lapis 2
@@ -1904,9 +2056,13 @@
         }
       }
 
+      // Reset penanda timestamp soal sebelum berpindah
+      session.questionStartMs = null;
+      session.deadlineMs = null;
+      session.itemElapsedSec = 0;
+
       if (goToDown) {
         session.tier = "DOWN";
-        session.itemElapsedSec = 0;
         saveSessionLocal();
         enterCurrentItem(false);
         return;
@@ -1916,7 +2072,6 @@
       if (session.slotIdx + 1 < totalSlots) {
         session.slotIdx += 1;
         session.tier = "INTI";
-        session.itemElapsedSec = 0;
         saveSessionLocal();
         enterCurrentItem(false);
         return;
@@ -1928,7 +2083,6 @@
         session.subtestIdx += 1;
         session.slotIdx = 0;
         session.tier = "INTI";
-        session.itemElapsedSec = 0;
         session.state = "TRANSITION";
         saveSessionLocal();
         enterTransitionView(finishedSubtestName);
@@ -1953,6 +2107,8 @@
     function enterTransitionView(completedSubtestName) {
       stopItemTimer();
       clearAwayState();
+      deactivatePrivacyShield();
+      activeIncidentLock = false;
       if (transitionInterval) {
         clearInterval(transitionInterval);
         transitionInterval = null;
@@ -1997,7 +2153,7 @@
     document.getElementById("btn-skip-transition").addEventListener("click", startNextSubtestFromTransition);
 
     /* ========================================================================
-       11. PENGAWASAN FOKUS LAYAR PROGRESIF + DETEKSI ESC FULLSCREEN
+       11. PENGAWASAN FOKUS LAYAR PROGRESIF + DETEKSI TANGKAP LAYAR (v2.4)
        ======================================================================== */
     function clearAwayState() {
       isAway = false;
@@ -2012,34 +2168,90 @@
       }
     }
 
+    function triggerAutoTerminate() {
+      clearAwayState();
+      deactivatePrivacyShield();
+      activeIncidentLock = false;
+      const modal = document.getElementById("modal-violation");
+      if (modal) modal.classList.add("hidden");
+      finalizeSession("TERMINATED_VIOLATION");
+    }
+
+    function registerMajorViolation(type, detail, addSeconds) {
+      if (!session || session.state !== "EXAM") return;
+      if (activeIncidentLock) return;
+
+      activeIncidentLock = true;
+      clearAwayState();
+      activatePrivacyShield();
+
+      session.tab_major_violations = (session.tab_major_violations || 0) + 1;
+      if (type === "SCREENSHOT") {
+        session.screenshot_violations = (session.screenshot_violations || 0) + 1;
+      }
+
+      const secToAdd = Number(addSeconds) || 0;
+      if (secToAdd > 0) {
+        session.tab_total_seconds = Number(((session.tab_total_seconds || 0) + secToAdd).toFixed(1));
+      }
+
+      const meta = getCurrentItemMeta();
+      const currentItemId = meta && meta.item ? meta.item.item_id : "UNKNOWN_ITEM";
+      const timeWib = formatWibTimeNow();
+
+      if (!Array.isArray(session.violation_events)) {
+        session.violation_events = [];
+      }
+      session.violation_events.push(
+        `[${timeWib} WIB] | ${currentItemId} | ${type} (${detail}) — Pelanggaran ${session.tab_major_violations}/3`
+      );
+
+      saveSessionLocal();
+
+      // Cek batas Auto-Terminate: 3x pelanggaran berarti ATAU akumulasi keluar layar >= 30 detik
+      if (session.tab_major_violations >= 3 || (session.tab_total_seconds || 0) >= 30.0) {
+        triggerAutoTerminate();
+        return;
+      }
+
+      const shouldReenter = type === "EXIT_FULLSCREEN" || (wasFullscreenEntered && !isInFullscreen());
+      showViolationModal(session.tab_major_violations, type, detail, shouldReenter);
+    }
+
     function onLeaveExamFocus() {
       if (!session || session.state !== "EXAM") return;
-      if (isAway) return;
+      if (activeIncidentLock || isAway) return;
 
       isAway = true;
       awayStartTime = Date.now();
-      document.getElementById("exam-question-card").classList.add("exam-privacy-blur");
+      // Lapis 1: Instant Privacy Shield
+      activatePrivacyShield();
 
       if (awayWatchInterval) clearInterval(awayWatchInterval);
       awayWatchInterval = setInterval(() => {
-        if (!isAway || !session || session.state !== "EXAM") {
+        if (!isAway || !session || session.state !== "EXAM" || activeIncidentLock) {
           clearInterval(awayWatchInterval);
           awayWatchInterval = null;
           return;
         }
         const elapsedAway = (Date.now() - awayStartTime) / 1000;
-        if (session.tab_total_seconds + elapsedAway >= 30.0) {
-          session.tab_total_seconds = Number((session.tab_total_seconds + elapsedAway).toFixed(1));
-          session.tab_major_violations = Math.max(session.tab_major_violations + 1, 3);
-          clearAwayState();
-          saveSessionLocal();
-          finalizeSession("TERMINATED_VIOLATION");
+        if ((session.tab_total_seconds || 0) + elapsedAway >= 30.0) {
+          registerMajorViolation(
+            "TAB_BLUR",
+            `Keluar layar selama ${elapsedAway.toFixed(1)} detik (batas 30 detik tercapai)`,
+            elapsedAway
+          );
         }
       }, 1000);
     }
 
     function onReturnExamFocus() {
       if (!session || session.state !== "EXAM") {
+        clearAwayState();
+        deactivatePrivacyShield();
+        return;
+      }
+      if (activeIncidentLock) {
         clearAwayState();
         return;
       }
@@ -2048,76 +2260,75 @@
       const deltaSec = Math.max(0, (Date.now() - awayStartTime) / 1000);
       clearAwayState();
 
-      let triggeredMajor = false;
-      let reasonText = "";
-
       if (deltaSec < 2.0) {
-        // Grace period: gangguan ringan < 2 dtk; setiap kelipatan 3 -> +1 major
+        // Gangguan ringan (< 2 detik dan bukan tangkap layar): lepas shield saat fokus kembali
         session.tab_minor_violations = (session.tab_minor_violations || 0) + 1;
         if (session.tab_minor_violations % 3 === 0) {
-          session.tab_major_violations += 1;
-          triggeredMajor = true;
-          reasonText = "Kamu terdeteksi berulang kali mengalihkan fokus dari halaman tes (akumulasi 3 gangguan singkat).";
+          registerMajorViolation(
+            "TAB_BLUR",
+            "Pengalihan fokus singkat berulang (akumulasi 3 gangguan ringan)",
+            0
+          );
+          return;
         }
-      } else {
-        session.tab_total_seconds = Number((session.tab_total_seconds + deltaSec).toFixed(1));
-        if (deltaSec >= 3.0) {
-          session.tab_major_violations += 1;
-          triggeredMajor = true;
-          reasonText = `Kamu terdeteksi meninggalkan halaman tes selama ${deltaSec.toFixed(1)} detik.`;
-        }
-      }
-
-      saveSessionLocal();
-
-      // Cek batas Auto-Terminate: 3x pelanggaran berarti ATAU akumulasi >= 30 detik
-      if (session.tab_major_violations >= 3 || session.tab_total_seconds >= 30.0) {
-        finalizeSession("TERMINATED_VIOLATION");
+        saveSessionLocal();
+        deactivatePrivacyShield();
         return;
       }
 
-      if (triggeredMajor) {
-        showViolationModal(session.tab_major_violations, reasonText, !isInFullscreen());
-      } else {
-        document.getElementById("exam-question-card").classList.remove("exam-privacy-blur");
+      if (deltaSec >= 3.0) {
+        registerMajorViolation(
+          "TAB_BLUR",
+          `Meninggalkan halaman tes selama ${deltaSec.toFixed(1)} detik`,
+          deltaSec
+        );
+        return;
       }
+
+      // Durasi 2.0 - 2.99 detik: akumulasikan ke tab_total_seconds
+      session.tab_total_seconds = Number(((session.tab_total_seconds || 0) + deltaSec).toFixed(1));
+      saveSessionLocal();
+
+      if (session.tab_total_seconds >= 30.0) {
+        registerMajorViolation(
+          "TAB_BLUR",
+          `Akumulasi keluar layar mencapai ${session.tab_total_seconds.toFixed(1)} detik`,
+          0
+        );
+        return;
+      }
+
+      deactivatePrivacyShield();
     }
 
     function handleFullscreenChange() {
-      if (!session || session.state !== "EXAM") return;
-      if (isIntentionalExitFullscreen) return;
-
-      if (!isInFullscreen()) {
-        // Tunda 180ms agar Alt+Tab (yang memicu blur/hidden sekaligus) tidak terhitung ganda
-        if (fullscreenExitTimer) clearTimeout(fullscreenExitTimer);
-        fullscreenExitTimer = setTimeout(() => {
-          fullscreenExitTimer = null;
-          if (!session || session.state !== "EXAM") return;
-          if (isIntentionalExitFullscreen || isAway || isInFullscreen()) return;
-
-          // Modal peringatan sudah terbuka -> jangan hitung ganda
-          if (!document.getElementById("modal-violation").classList.contains("hidden")) return;
-
-          document.getElementById("exam-question-card").classList.add("exam-privacy-blur");
-          session.tab_major_violations += 1;
-          session.tab_total_seconds = Number((session.tab_total_seconds + 3.0).toFixed(1));
-          saveSessionLocal();
-
-          if (session.tab_major_violations >= 3 || session.tab_total_seconds >= 30.0) {
-            finalizeSession("TERMINATED_VIOLATION");
-            return;
-          }
-
-          showViolationModal(
-            session.tab_major_violations,
-            "Kamu terdeteksi keluar dari mode Layar Penuh (menekan Esc/F11) saat ujian berlangsung.",
-            true
-          );
-        }, 180);
+      if (isInFullscreen()) {
+        wasFullscreenEntered = true;
+        return;
       }
+
+      if (!session || session.state !== "EXAM") return;
+      if (!wasFullscreenEntered || isIntentionalExitFullscreen || activeIncidentLock) return;
+
+      // Lapis 1: Instant Privacy Shield segera saat keluar layar penuh
+      activatePrivacyShield();
+
+      // Tunda 180ms agar Alt+Tab (yang memicu blur/hidden sekaligus) tidak terhitung ganda
+      if (fullscreenExitTimer) clearTimeout(fullscreenExitTimer);
+      fullscreenExitTimer = setTimeout(() => {
+        fullscreenExitTimer = null;
+        if (!session || session.state !== "EXAM") return;
+        if (!wasFullscreenEntered || isIntentionalExitFullscreen || isAway || isInFullscreen() || activeIncidentLock) return;
+
+        registerMajorViolation(
+          "EXIT_FULLSCREEN",
+          "Keluar dari mode Layar Penuh (Esc/F11)",
+          3.0
+        );
+      }, 180);
     }
 
-    function showViolationModal(majorCount, reasonText, shouldReenterFullscreen) {
+    function showViolationModal(majorCount, type, detailText, shouldReenterFullscreen) {
       needReenterFullscreenOnClose = !!shouldReenterFullscreen;
 
       const modal = document.getElementById("modal-violation");
@@ -2128,17 +2339,27 @@
       const meta = document.getElementById("modal-violation-meta");
       const closeBtn = document.getElementById("btn-close-violation");
 
+      const isScreenshot = type === "SCREENSHOT";
+
       if (majorCount === 1) {
         card.className = "bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border-t-8 border-amber-400";
         icon.className = "w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0";
-        title.textContent = "Peringatan 1/3";
-        body.textContent = `${reasonText} Tetaplah fokus di halaman tes agar hasil pemetaanmu valid.`;
+        title.textContent = isScreenshot
+          ? "Peringatan Tangkap Layar (1/3)"
+          : "Peringatan 1/3";
+        body.textContent = isScreenshot
+          ? `${detailText}. Mengambil tangkapan layar dilarang keras selama Placement Test berlangsung dan dicatat sebagai pelanggaran berarti.`
+          : `${detailText}. Tetaplah fokus di halaman tes agar hasil pemetaanmu valid.`;
         closeBtn.className = "mt-6 w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow transition cursor-pointer";
       } else {
         card.className = "bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border-t-8 border-orange-600";
         icon.className = "w-11 h-11 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center flex-shrink-0";
-        title.textContent = "Peringatan Terakhir (2/3)";
-        body.textContent = `${reasonText} Pelanggaran berikutnya atau akumulasi keluar layar >= 30 detik akan menghentikan sesimu secara otomatis!`;
+        title.textContent = isScreenshot
+          ? "Peringatan Terakhir — Tangkap Layar (2/3)"
+          : "Peringatan Terakhir (2/3)";
+        body.textContent = isScreenshot
+          ? `${detailText}. Pelanggaran berikutnya (atau akumulasi keluar layar >= 30 detik) akan menghentikan sesimu secara otomatis (Diskualifikasi Permanen)!`
+          : `${detailText}. Pelanggaran berikutnya atau akumulasi keluar layar >= 30 detik akan menghentikan sesimu secara otomatis (Diskualifikasi Permanen)!`;
         closeBtn.className = "mt-6 w-full py-3 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow transition cursor-pointer";
       }
 
@@ -2146,18 +2367,92 @@
         ? "Saya Mengerti, Kembali ke Layar Penuh"
         : "Saya Mengerti, Lanjutkan";
 
-      meta.textContent = `Pelanggaran berarti: ${majorCount}/3 • Akumulasi keluar layar: ${session.tab_total_seconds.toFixed(1)} / 30.0 detik`;
+      meta.textContent = `Pelanggaran berarti: ${majorCount}/3 • Screenshot: ${session.screenshot_violations || 0}x • Keluar layar: ${(session.tab_total_seconds || 0).toFixed(1)} / 30.0 dtk`;
       modal.classList.remove("hidden");
     }
 
     document.getElementById("btn-close-violation").addEventListener("click", () => {
       document.getElementById("modal-violation").classList.add("hidden");
-      document.getElementById("exam-question-card").classList.remove("exam-privacy-blur");
-      if (needReenterFullscreenOnClose && !isInFullscreen()) {
+      deactivatePrivacyShield();
+
+      if ((needReenterFullscreenOnClose || wasFullscreenEntered) && !isInFullscreen()) {
         requestFullscreenGraceful();
       }
       needReenterFullscreenOnClose = false;
+
+      // Buka kunci insiden setelah jeda 400ms agar transisi fokus/fullscreen tidak memicu penalti ganda
+      setTimeout(() => {
+        activeIncidentLock = false;
+      }, 400);
     });
+
+    function detectScreenshotShortcut(e) {
+      const key = e.key || "";
+      const code = e.code || "";
+      const keyLower = key.toLowerCase();
+
+      if (key === "PrintScreen" || code === "PrintScreen" || e.keyCode === 44) {
+        return "PrintScreen";
+      }
+      if (e.metaKey && e.shiftKey) {
+        if (key === "3" || code === "Digit3") return "Meta+Shift+3";
+        if (key === "4" || code === "Digit4") return "Meta+Shift+4";
+        if (key === "5" || code === "Digit5") return "Meta+Shift+5";
+        if (keyLower === "s" || code === "KeyS") return "Meta+Shift+S";
+      }
+      if (e.ctrlKey && e.shiftKey && (keyLower === "s" || code === "KeyS")) {
+        return "Ctrl+Shift+S";
+      }
+      return null;
+    }
+
+    function handleScreenshotShortcutEvent(e) {
+      if (!session || session.state !== "EXAM") return false;
+
+      const labelTombol = detectScreenshotShortcut(e);
+      if (!labelTombol) return false;
+
+      e.preventDefault();
+      e.stopPropagation();
+      activatePrivacyShield();
+
+      const now = Date.now();
+      if (now - lastScreenshotTriggerMs < 1500) {
+        return true;
+      }
+      lastScreenshotTriggerMs = now;
+
+      registerMajorViolation(
+        "SCREENSHOT",
+        `Percobaan tangkap layar (${labelTombol})`,
+        0
+      );
+      return true;
+    }
+
+    document.addEventListener("keydown", e => {
+      if (!session || session.state !== "EXAM") return;
+
+      // Deteksi pintasan tangkap layar
+      if (handleScreenshotShortcutEvent(e)) return;
+
+      // Blokir pintasan cetak, simpan, view-source, & inspeksi elemen
+      const keyLower = (e.key || "").toLowerCase();
+      const code = e.code || "";
+      const isF12 = e.key === "F12" || code === "F12";
+      const isCtrlShiftI = e.ctrlKey && e.shiftKey && (keyLower === "i" || code === "KeyI");
+      const isPrintSaveSource = (e.ctrlKey || e.metaKey) && (keyLower === "p" || keyLower === "s" || keyLower === "u");
+
+      if (isF12 || isCtrlShiftI || isPrintSaveSource) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
+    document.addEventListener("keyup", e => {
+      if (!session || session.state !== "EXAM") return;
+      handleScreenshotShortcutEvent(e);
+    }, true);
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
@@ -2180,11 +2475,13 @@
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
 
-    // Proteksi ringan anti-salin selama layar ujian (tanpa menghambat input isian)
-    document.addEventListener("contextmenu", e => {
-      if (session && session.state === "EXAM") {
-        e.preventDefault();
-      }
+    // Lapis 2: Blokir klik kanan, copy, cut, & dragstart selama layar ujian (EXAM)
+    ["contextmenu", "copy", "cut", "dragstart"].forEach(evtName => {
+      document.addEventListener(evtName, e => {
+        if (session && session.state === "EXAM") {
+          e.preventDefault();
+        }
+      });
     });
 
     /* ========================================================================
@@ -2196,6 +2493,22 @@
         ? Math.max(1, Math.round((session.finishedAtMs - session.startedAtMs) / 1000))
         : Math.max(1, Math.round((Date.now() - (session.startedAtMs || Date.now())) / 1000));
 
+      const normalizedLogs = (session.logs || []).map(l => ({
+        item_id: l.item_id || `${l.slot_id}-${l.lapis}`,
+        subtes: l.subtes,
+        slot_id: l.slot_id,
+        lapis: l.lapis,
+        status_respon: l.status_respon,
+        jawaban_siswa: l.jawaban_siswa,
+        waktu_aktual_sec: l.waktu_aktual_sec,
+        flag_rapid_guess: l.flag_rapid_guess
+      }));
+
+      const logPelanggaranText =
+        Array.isArray(session.violation_events) && session.violation_events.length > 0
+          ? session.violation_events.join("\n")
+          : "-";
+
       return {
         action: "submit_exam",
         session_id: session.session_id || generateSessionId(),
@@ -2206,9 +2519,11 @@
         urutan_subtes: (session.subtestOrder || []).join(" -> "),
         tab_major_violations: session.tab_major_violations || 0,
         tab_total_seconds: Number((session.tab_total_seconds || 0).toFixed(1)),
+        screenshot_violations: session.screenshot_violations || 0,
+        log_pelanggaran: logPelanggaranText,
         status_sesi_web: session.status_sesi_web,
         total_duration_sec: totalDurationSec,
-        logs: session.logs || []
+        logs: normalizedLogs
       };
     }
 
@@ -2290,6 +2605,8 @@
 
       stopAllTimers();
       clearAwayState();
+      deactivatePrivacyShield();
+      activeIncidentLock = false;
       document.getElementById("modal-violation").classList.add("hidden");
 
       session.status_sesi_web = finalStatus;
@@ -2456,6 +2773,10 @@
       closeResetConfirmModal();
       stopAllTimers();
       clearAwayState();
+      deactivatePrivacyShield();
+      wasFullscreenEntered = false;
+      activeIncidentLock = false;
+      lastScreenshotTriggerMs = 0;
       try {
         localStorage.removeItem(SIM_CONFIG.STORAGE_KEY);
       } catch (e) {}
